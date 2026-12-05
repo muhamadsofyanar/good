@@ -1,0 +1,8 @@
+# Alternatif Coolify "Docker Compose" build pack.
+# Coolify mengatur domain & TLS otomatis; port internal 80.
+services:
+  lutug:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "80"
