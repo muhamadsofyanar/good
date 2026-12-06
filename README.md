@@ -43,3 +43,9 @@ Di Pengaturan → Integrasi & ringkasan tugas, pilih tiga prioritas hari ini ata
 Pengaturan → Integrasi & ringkasan tugas → pilih kanal tersimpan → Pengingat tugas aktif. Pilih waktu dan zona tenggat lalu simpan. Pengingat memakai tugas aktif dengan tanggal dan jam tenggat yang sudah tersimpan. Setiap tugas dapat mengikuti default kanal, memilih waktu lain, atau mematikan pengingat eksternal. Server harus berjalan. Pengingat yang terlewat kurang dari satu jam dapat menyusul; pengingat pendahuluan berakhir saat tenggat tiba. Percobaan dengan hasil tidak pasti tidak dikirim ulang otomatis.
 
 Quick Add di kolom Inbox menampilkan pratinjau saat mengetik. Contoh: “Review laporan setiap Jumat jam 9 selama 45 menit #kantor” atau “Kumpulkan laporan dua minggu lagi”. Enter memasukkan tugas ke Inbox; aktifkan tugas agar pengingat server berjalan.
+
+## LuTug 3.1
+
+Buka Ringkasan → Antrean fokus. Tambahkan tugas aktif, atur urutan, atau buka timer untuk satu tugas. Estimasi selesai dihitung sejak antrean dibuka dari durasi rencana tiap tugas dan jeda lima menit antartugas. Urutan disimpan pada akun. Tugas selesai otomatis tersembunyi.
+
+Evaluasi mingguan → Tindak lanjut menampilkan tugas aktif yang lewat tenggat atau berusia minimal 14 hari. Ubah tanggal langsung atau buka detail tugas.
