@@ -27,3 +27,9 @@ Tunggu indikator Tersimpan sebelum menutup halaman. Jika koneksi terputus, aplik
 Jalankan node verify.mjs dengan Node.js 24 dari direktori aplikasi. Pengujian membuat server sementara pada port 18765 dan basis data tersendiri.
 
 Cadangkan volume secara rutin. Untuk salinan sistem berkas yang konsisten, hentikan layanan, salin seluruh direktori data, lalu jalankan kembali. Uji pemulihan dengan volume terpisah. Salinan harian di dalam aplikasi berada pada basis data yang sama.
+
+## Integrasi dan agenda (2.8)
+
+Buka Pengaturan → Integrasi & ringkasan tugas. Pilih kanal, isi token dan satu tujuan, lalu simpan. Mailketing memerlukan email pengirim dari domain terverifikasi. Starsender menggunakan Device API Key. Untuk Telegram, isi token bot dan Chat ID. Pilih agenda hari ini atau tujuh hari, baca pratinjau, lalu tekan Kirim ringkasan. Pengiriman manual memakai tujuan tersimpan dan dapat memakai kuota penyedia.
+
+Konfigurasi disimpan per akun. Cadangkan seluruh volume data termasuk connections.key bersama basis data untuk memulihkan koneksi. Ekspor JSON ruang kerja hanya berisi data aplikasi. Putuskan menghapus konfigurasi kanal pada akun aktif.

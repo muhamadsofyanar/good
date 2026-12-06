@@ -1,3 +1,4 @@
+import {connections} from './integrations.mjs';
 import http from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
 import {randomBytes, createHash, scrypt, timingSafeEqual} from 'node:crypto';
@@ -13,6 +14,7 @@ db.exec(`PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,name TEXT UNIQUE,salt TEXT,hash BLOB,
  state TEXT, rev INTEGER DEFAULT 0,daily TEXT,day TEXT,previous TEXT);
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid INTEGER,nonce TEXT,expires INTEGER);`);
+const integration=connections(db,directory);
 const html = readFileSync('index.html','utf8');
 const login = readFileSync('login.html');
 const assets = new Map(['192.png','512.png','sw.js','manifest.webmanifest'].map(file=>['/'+file,readFileSync(file)]));
@@ -73,6 +75,7 @@ http.createServer(async(req,res)=>{
       return send(200);
     }
     if(!session||req.headers['x-workspace-token']!==session.nonce)throw 401;
+    if(path==='/integration')return send(200,JSON.stringify(await integration(session.uid,await body(req))),'application/json');
     if(path==='/logout'){
       db.prepare('DELETE FROM sessions WHERE token=?').run(sid);
       res.setHeader('Set-Cookie',cookie('',0));return send(200);

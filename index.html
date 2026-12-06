@@ -631,6 +631,16 @@ body[data-room=night] #studio{background:#181c35}body[data-room=wine] #studio{ba
 <input type="file" id="importFile" accept="application/json" hidden>
 <noscript><div style="position:fixed;inset:0;background:#F3EDDE;display:grid;place-items:center;font-family:sans-serif;z-index:999;padding:20px;text-align:center">LuTug butuh JavaScript untuk melumat tugas Anda. Aktifkan JavaScript di browser.</div></noscript>
 
+<dialog id="connectionHub" aria-labelledby="hubTitle"><fieldset>
+<h2 id="hubTitle">Integrasi &amp; ringkasan tugas</h2>
+<label>Kanal<select name="provider"><option value="mailketing">Email · Mailketing</option><option value="starsender">WhatsApp · Starsender</option><option value="telegram">Telegram</option></select></label>
+<p data-hint></p><label>Token API<input name="token" type="password" autocomplete="off"></label>
+<label data-sender>Email pengirim<input type="email" name="from"></label><label><span data-destination>Tujuan</span><input name="to"></label>
+<button data-conn="save">Simpan kanal</button> <button data-conn="remove" disabled>Putuskan</button>
+<hr><label>Ringkasan<select name="period"><option value="day">Agenda hari ini</option><option value="week">Agenda tujuh hari</option></select></label>
+<pre name="preview"></pre><button data-conn="send" disabled>Kirim ringkasan</button> <button data-close>Tutup</button><p role="status"></p>
+</fieldset></dialog>
+<style>#connectionHub{background:var(--surface);color:var(--ink);width:min(94vw,520px);max-height:90vh;border:0;border-radius:18px;padding:20px}#connectionHub::backdrop{background:#132d34aa}#connectionHub fieldset{border:0;min-width:0}#connectionHub label:not([hidden]){display:grid;gap:4px;margin:10px 0}#connectionHub :is(select,input,button){font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;color:inherit;background:var(--surface2)}#connectionHub pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:22vh;overflow:auto;font:inherit}#connectionHub button:disabled{opacity:.5}</style>
 <script>
 "use strict";
 /* ================================================================
@@ -1425,6 +1435,92 @@ function renderDrawer(){
   <button class="btn danger" data-action="del" data-id="${t.id}">${I("trash")}</button></div>`;}
 
 /* ---------- settings ---------- */
+const hub=document.querySelector('#connectionHub');
+const hubField=name=>hub.querySelector('[name="'+name+'"]');
+const hubHints={
+ mailketing:'Gunakan token API Email dan alamat pengirim dari domain terverifikasi.',
+ starsender:'Gunakan Device API Key dari perangkat WhatsApp yang terhubung.',
+ telegram:'Gunakan token dari BotFather. Untuk chat pribadi, buka bot dan tekan Start terlebih dahulu.'
+};
+function refreshDigest(){
+ const today=todayStr(),end=addDays(today,6);
+ const tasks=state.tasks.filter(t=>t.status==='active'&&t.due);
+ const weekly=hubField('period').value==='week';
+ const upcoming=tasks.filter(t=>t.due>=today&&t.due<=(weekly?end:today));
+ const late=tasks.filter(t=>t.due<today);
+ const lines=[(weekly?'Agenda tujuh hari':'Agenda hari ini')+' · '+today];
+ for(const [label,items] of [['Lewat tenggat',late],['Jatuh tempo',upcoming]]){
+   lines.push('',label+' ('+items.length+')');
+   items.sort((a,b)=>a.due.localeCompare(b.due));
+   for(const t of items.slice(0,10))lines.push('• '+t.due+' · '+String(t.title).slice(0,100));
+   if(items.length>10)lines.push('… dan '+(items.length-10)+' tugas lainnya');
+   if(!items.length)lines.push('Tidak ada tugas.');
+ }
+ hubField('preview').textContent=lines.join('\n');
+}
+async function hubAction(action){
+ const provider=hubField('provider').value;
+ const feedback=hub.querySelector('[role=status]');
+ const controls=hub.querySelector('fieldset');
+ controls.disabled=true;
+ feedback.textContent='Memproses…';
+ try{
+   const data={action,provider};
+   if(action==='save')Object.assign(data,{to:hubField('to').value.trim(),from:hubField('from').value.trim(),token:hubField('token').value.trim()});
+   if(action==='send')data.message=hubField('preview').textContent;
+   const response=await api('/integration',data);
+   if(!response.ok)throw Error(response.status===502?'Pengiriman belum terkonfirmasi. Periksa kanal sebelum mencoba lagi.':response.status===401?'Sesi berakhir. Masuk kembali.':'Periksa token dan format alamat tujuan.');
+   const result=await response.json();
+   const saved=action==='status'?result.saved:action!=='remove';
+   if(action==='status'||action==='remove'){
+     hubField('to').value=result.to||'';
+     hubField('from').value=result.from||'';
+   }
+   hubField('token').value='';
+   hubField('token').placeholder=saved?'Tersimpan · isi untuk mengganti':'Masukkan token';
+   hub.querySelector('[data-conn=send]').disabled=!saved;
+   hub.querySelector('[data-conn=remove]').disabled=!saved;
+   feedback.textContent=action==='send'?'Penyedia menerima ringkasan.':saved?'Konfigurasi tersimpan.':'Kanal belum dikonfigurasi.';
+ }catch(error){feedback.textContent=error.message;}
+ finally{controls.disabled=false;}
+}
+function selectChannel(){
+ const p=hubField('provider').value;
+ hubField('token').value='';
+ hubField('from').value='';
+ hubField('to').value='';
+ hub.querySelector('[data-sender]').hidden=p!=='mailketing';
+ hub.querySelector('[data-destination]').textContent={mailketing:'Email penerima',starsender:'Nomor WhatsApp tujuan',telegram:'Chat ID tujuan'}[p];
+ hub.querySelector('[data-hint]').textContent=hubHints[p];
+ hub.querySelector('[data-conn=send]').disabled=true;
+ hub.querySelector('[data-conn=remove]').disabled=true;
+ hubAction('status');
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-open-connections]')){
+   hub.showModal();refreshDigest();selectChannel();
+ }
+});
+hubField('period').onchange=refreshDigest;
+hubField('provider').onchange=selectChannel;
+hub.querySelector('[data-close]').onclick=()=>hub.close();
+hub.addEventListener('cancel',e=>{if(hub.querySelector('fieldset').disabled)e.preventDefault()});
+hub.addEventListener('close',()=>{hubField('token').value=''});
+hub.onclick=e=>{
+ const action=e.target.closest('[data-conn]')?.dataset.conn;
+ if(!action)return;
+ if(action==='send'||action==='remove'){
+   if(!confirm(action==='remove'?'Hapus konfigurasi kanal ini?':'Kirim pratinjau ke tujuan yang tersimpan?'))return;
+ }
+ hubAction(action);
+};
+hub.oninput=e=>{
+ if(['token','from','to'].includes(e.target.name)){
+   hub.querySelector('[data-conn=send]').disabled=true;
+   hub.querySelector('[role=status]').textContent='Simpan perubahan sebelum mengirim.';
+ }
+};
+
 function openSettings(){ui.settingsOpen=true;closeDrawer();renderSettings();$("#settings").classList.add("open");$("#dScrim").classList.add("show");}
 function closeSettings(){ui.settingsOpen=false;$("#settings").classList.remove("open");if(!ui.drawerTask)$("#dScrim").classList.remove("show");}
 function renderSettings(){
@@ -1432,7 +1528,7 @@ function renderSettings(){
  $("#settings").innerHTML=`
  <div class="d-head"><b>Pengaturan</b><button class="iconbtn" data-action="closeSettings" aria-label="Tutup">${I("x")}</button></div>
  <div class="d-body">
-  <div class="premium">${Pro27.options()}</div><div class="field"><label>Nama panggilan</label><input type="text" value="${esc(s.name)}" data-change="set" data-k="name"></div>
+  <div class="field"><button type="button" data-open-connections>Integrasi &amp; ringkasan tugas</button></div><div class="premium">${Pro27.options()}</div><div class="field"><label>Nama panggilan</label><input type="text" value="${esc(s.name)}" data-change="set" data-k="name"></div>
   <div class="frow">
    <div class="field"><label>Tema</label><select data-change="set" data-k="theme"><option value="light" ${s.theme==="light"?"selected":""}>Terang — meja kerja</option><option value="dark" ${s.theme==="dark"?"selected":""}>Gelap — maghrib</option></select></div>
    <div class="field"><label>Kepadatan</label><select data-change="set" data-k="density"><option value="nyaman" ${s.density==="nyaman"?"selected":""}>Nyaman</option><option value="padat" ${s.density==="padat"?"selected":""}>Padat</option></select></div></div>
