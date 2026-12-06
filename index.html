@@ -585,8 +585,12 @@ body[data-room=night] #studio{background:#181c35}body[data-room=wine] #studio{ba
 #sidebar .nav-item{border-radius:10px;margin-bottom:2px}
 .hero25 h2{max-width:600px;line-height:1.15}
 @media(max-width:600px){.short27{grid-template-columns:1fr 1fr}.meters27>div{padding:10px}.meters27 h3{font-size:15px}.premium button{min-height:42px}.hero25 button{margin:3px 0}.hub25 .grid25:not(.kan):not(.matrix){grid-template-columns:1fr}.premium select{min-width:0}}
+</style><style>
+#palette25 h2{margin:0 0 14px}#palette25 input{border:1px solid currentColor;border-radius:10px;margin:8px 0 12px}#palette25 div>button{border-radius:8px}
+#syncLabel::before{content:"";display:inline-block;width:.58em;height:.58em;border-radius:50%;background:#398561;margin-right:.4em}#syncLabel[data-phase=saving]::before{background:#c18a24}#syncLabel[data-phase=error]::before{background:#d55243}
+.skip-main{position:fixed;top:-100px;left:12px;z-index:99999;background:white;color:#174e43;padding:12px;border-radius:8px}.skip-main:focus{top:8px}button:focus-visible,a:focus-visible{outline:3px solid #549c91;outline-offset:2px}
 </style></head>
-<body>
+<body><a href="#main" class="skip-main">Langsung ke konten</a>
 <div id="bgfx" aria-hidden="true"></div>
 
 <header id="topbar">
@@ -607,7 +611,7 @@ body[data-room=night] #studio{background:#181c35}body[data-room=wine] #studio{ba
 <div id="shell">
   <aside id="sidebar" aria-label="Navigasi"></aside>
   <div id="scrim" data-action="closeSidebar"></div>
-  <dialog class="premium" id="guide27"></dialog><dialog id="palette25"><button>Tutup ×</button><input placeholder="Cari menu atau tugas"><div></div></dialog><main id="main"></main>
+  <dialog class="premium" id="guide27"></dialog><dialog id="palette25" aria-label="Pencarian ruang kerja"><h2>Cari di ruang kerja</h2><button>Tutup ×</button><input type="search" aria-label="Cari menu atau tugas" placeholder="Cari menu atau tugas"><div></div></dialog><main id="main" tabindex="-1"></main>
 </div>
 
 <div id="captureBar">
@@ -759,7 +763,7 @@ async function flush(){
  try{
   while(pending!==null){
    const snapshot=pending, backup=backupBeforeImport;
-   syncLabel.textContent='Menyimpan…';
+   syncLabel.dataset.phase='saving';syncLabel.textContent='Menyimpan…';
    const r=await api('/save',{state:JSON.parse(snapshot),rev:account.rev,previous:backup});
    if(!r.ok){
     blocked=[401,409,413].includes(r.status);
@@ -769,9 +773,9 @@ async function flush(){
    if(backupBeforeImport===backup)backupBeforeImport=null;
    if(snapshot===pending&&!backupBeforeImport)pending=null;
   }
-  syncLabel.textContent='Tersimpan';
+  syncLabel.dataset.phase='saved';syncLabel.textContent='Tersimpan';
  }catch(err){
-  syncLabel.textContent=blocked?err.message+' Ekspor data lalu muat ulang.':'Belum tersimpan · mencoba lagi';
+  syncLabel.dataset.phase='error';syncLabel.textContent=blocked?err.message+' Ekspor data lalu muat ulang.':'Belum tersimpan · mencoba lagi';
   if(!blocked)setTimeout(()=>{if(pending&&!busy&&!blocked)void flush()},3000);
  }finally{busy=false}
 }
@@ -2012,7 +2016,7 @@ if(k==='safe')h=Pro27.options()+'<h3>Data akun ini</h3><p>Ekspor JSON secara ber
 return '<section class="premium hub25"><small>LUTUG   /   2.7</small><h2>'+names[k]+'</h2>'+h+'</section>'
 }
 function move(id,k,n){let t=byId(id);if(!t)return;if(k==='matrix')t.quad=n;else if(n===3)completeTask(id);else{if(t.status==='done')reopenTask(id);t.lane=n}save();renderAll()}
-function palette(){let p=$('#palette25');p.showModal();let f=p.querySelector('input');f.value='';f.focus();f.oninput=()=>{let s=f.value.toLowerCase();p.querySelector('div').innerHTML=Object.keys(menu).filter(k=>menu[k].toLowerCase().includes(s)).map(nav).join('')+state.tasks.filter(t=>t.title.toLowerCase().includes(s)).slice(0,20).map(t=>b('open',t.title,t.id)).join('')};f.oninput()}
+function palette(){let p=$('#palette25');p.showModal();let f=p.querySelector('input');f.value='';f.focus();f.oninput=()=>{let s=f.value.toLowerCase();p.querySelector('div').innerHTML=Object.keys(menu).filter(k=>menu[k].toLowerCase().includes(s)).map(nav).join('')+state.tasks.filter(t=>t.title.toLowerCase().includes(s)).slice(0,20).map(t=>b('open',t.title,t.id)).join('');if(!p.querySelector('div').children.length)p.querySelector('div').textContent='Menu atau tugas tidak ditemukan. Coba kata lain.'};f.oninput()}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){e.preventDefault();e.stopImmediatePropagation();palette()}},true)
 document.addEventListener('click',async e=>{
 let el=e.target.closest('button');if(!el)return

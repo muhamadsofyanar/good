@@ -1,13 +1,32 @@
 <!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Akun LuTug</title>
-<style>*{box-sizing:border-box}body{background:#f7f4ec;color:#193c37;font:16px system-ui;margin:0;min-height:100vh;display:grid;place-items:center}main{width:min(90vw,370px)}input{display:block;width:100%;padding:12px;margin:5px 0 15px}button{padding:10px 20px;cursor:pointer}button:first-of-type{background:#174e43;color:white}small{display:block;margin-bottom:18px}</style>
+<style>*{box-sizing:border-box}body{background:#f7f4ec;color:#193c37;font:16px system-ui;margin:0;min-height:100vh;display:grid;place-items:center}main{width:min(90vw,370px)}input{display:block;width:100%;padding:12px;margin:5px 0 15px}button{padding:10px 20px;cursor:pointer}button[value=login]{background:#174e43;color:white}small{display:block;margin-bottom:18px}
+body{background:radial-gradient(ellipse at 15% 5%,#d1e6dc,transparent 55%),#f5f3ec;padding:20px}
+main{background:#fffdf8;width:min(100%,420px);border:1px solid #d6dfd7;border-radius:24px;padding:clamp(22px,5vw,40px);box-shadow:0 18px 60px #193c3714}
+h1{letter-spacing:-.07em;font-size:42px;margin:0}main>p{margin:6px 0 28px}label{font-weight:600}input,button{border:1px solid #aabbb2;border-radius:10px;font:inherit}input{margin-bottom:6px}small{color:#52635c}button{background:#eff4ef;color:#193c37}button:focus-visible,input:focus-visible{outline:3px solid #39836f;outline-offset:2px}#reveal{padding:4px 0;background:transparent;border:0;color:#17594a;font-size:14px;margin-bottom:14px}form [role=alert]:empty{display:none}
+</style>
 <main><h1>LuTug</h1><p>Masuk ke ruang kerja pribadi Anda.</p><form>
 <label>Nama pengguna<input name="name" required pattern="[a-z0-9_.\-]{3,64}" autocomplete="username"></label><small>3–64 karakter berupa huruf kecil, angka, titik, garis bawah, atau tanda hubung.</small>
-<label>Kata sandi<input name="password" required minlength="12" maxlength="256" type="password" autocomplete="current-password"></label><small>Minimal 12 karakter.</small>
+<label>Kata sandi<input name="password" required minlength="12" maxlength="256" type="password" autocomplete="current-password"></label><small>Minimal 12 karakter.</small><button id="reveal" type="button" aria-pressed="false">Tampilkan kata sandi</button><br>
 <button value="login">Masuk</button> <button value="register">Buat akun</button><p role="alert"></p></form></main>
-<script>document.querySelector('form').onsubmit=async e=>{
+<script>
+const reveal=document.querySelector('#reveal');
+reveal.onclick=()=>{
+ const field=document.querySelector('[name=password]');
+ const visible=field.type==='password';
+ field.type=visible?'text':'password';
+ reveal.setAttribute('aria-pressed',String(visible));
+ reveal.textContent=visible?'Sembunyikan kata sandi':'Tampilkan kata sandi';
+};
+document.querySelector('form').onsubmit=async e=>{
  e.preventDefault();const form=e.target;
- try{const r=await fetch('/'+(e.submitter?.value||'login'),{method:'POST',headers:{'Content-Type':'application/json','X-LuTug':'1'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+ if(form.dataset.busy)return;
+ const action=e.submitter?.value||'login';
+ form.dataset.busy='1';
+ const submits=form.querySelectorAll('button[value]');
+ submits.forEach(button=>button.disabled=true);
+ form.querySelector('[role=alert]').textContent=action==='login'?'Sedang masuk…':'Membuat akun…';
+ try{const r=await fetch('/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-LuTug':'1'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
  if(r.ok)return location.replace('/');
  form.querySelector('[role=alert]').textContent=({401:'Nama pengguna atau kata sandi salah.',409:'Nama pengguna sudah digunakan.',429:'Terlalu banyak percobaan. Tunggu satu menit.'})[r.status]||'Periksa data akun lalu coba lagi.';
- }catch{form.querySelector('[role=alert]').textContent='Server tidak dapat dihubungi.'}
+ }catch{form.querySelector('[role=alert]').textContent='Server tidak dapat dihubungi.'}finally{delete form.dataset.busy;submits.forEach(button=>button.disabled=false)}
 }</script></html>
