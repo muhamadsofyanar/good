@@ -534,6 +534,7 @@ kbd{font-family:var(--body);font-size:.66rem;font-weight:800;padding:2px 6px;bor
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
 }
+#weekPlanner{display:grid;gap:1rem;max-width:48rem}#weekPlanner fieldset{display:grid;gap:.65rem;min-width:0;border:1px solid var(--line);border-radius:12px;padding:1rem}#weekPlanner legend{font-weight:700}#weekPlanner label{display:grid;gap:.3rem}#weekPlanner .weekChoice{display:flex;align-items:center;gap:.5rem}#weekPlanner .weekChoice input{width:auto}#weekPlanner output{font-weight:700}
 </style>
 <style>
 .premium{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:clamp(14px,3vw,32px);margin-bottom:22px;box-shadow:0 10px 34px #163e4810;overflow-wrap:anywhere}
@@ -1018,7 +1019,7 @@ function renderSidebar(){
   return `<button class="nav-item ${ui.project===p.id?"active":""}" data-action="proj" data-id="${p.id}">
    <span class="proj-dot" style="background:${p.color}"></span> ${esc(p.name)} <span class="proj-count">${n||""}</span></button>`;}).join("");
  $("#sidebar").innerHTML=`
-  ${nav("home","spark","Ringkasan · 3.5")}<button class="nav-item" data-h="palette">Cari menu · Ctrl K</button><div class="nav-label">Ritual</div>
+  ${nav("home","spark","Ringkasan · 3.6")}${nav("weekPlan","cal","Minggu Ini")}<button class="nav-item" data-h="palette">Cari menu · Ctrl K</button><div class="nav-label">Ritual</div>
   ${nav("board","pen","Papan Tulis")}${nav("plan","spark","Rencana cerdas")}${nav("calendar","cal","Kalender")}
 <button class="nav-item" data-f="pick">${I("clock")} Pomodoro & Fokus</button>
   ${nav("inbox","inbox","Inbox",`<span class="nav-badge ${ic?"":"zero"} ${bump?"bump":""}">${ic}</span>`)}
@@ -1376,7 +1377,7 @@ function renderMain(){
   case"circle":html=vCircle();break;
   case"stats":html=vStats();break;
   default:html=Object.hasOwn(Hub.names,ui.view)?Hub.page(ui.view):vTasks();}
- $("#main").innerHTML=(ui.view==='board'?'<section style="background:#103e43;color:white;padding:16px;border-radius:16px;margin-bottom:16px"><strong>LuTug · Premium 3.5</strong> <button class="focusGo" data-f="pick">Mulai Pomodoro</button><button class="focusGo" data-action="nav" data-view="plan">Rencana cerdas</button><button class="focusGo" data-action="nav" data-view="calendar">Kalender</button><button class="focusGo" data-action="nav" data-view="stats">Statistik</button> <button class="focusGo" data-f="review">Tutup hari</button></section>':ui.view==='stats'&&typeof window.focusReady!=='undefined'?Pro27.insights()+Premium.chart()+Studio.stats():'')+html;
+ $("#main").innerHTML=(ui.view==='board'?'<section style="background:#103e43;color:white;padding:16px;border-radius:16px;margin-bottom:16px"><strong>LuTug · Premium 3.6</strong> <button class="focusGo" data-f="pick">Mulai Pomodoro</button><button class="focusGo" data-action="nav" data-view="plan">Rencana cerdas</button><button class="focusGo" data-action="nav" data-view="calendar">Kalender</button><button class="focusGo" data-action="nav" data-view="stats">Statistik</button> <button class="focusGo" data-f="review">Tutup hari</button></section>':ui.view==='stats'&&typeof window.focusReady!=='undefined'?Pro27.insights()+Premium.chart()+Studio.stats():'')+html;
  if(fid){const n=document.getElementById(fid);if(n){n.focus({preventScroll:true});try{if(ss!==null)n.setSelectionRange(ss,se);}catch(e){}}}}
 function renderAll(){Pro27.style();document.documentElement.style.setProperty('--accent25',state.accent||'#116859');renderHeader();renderSidebar();renderMain();if(ui.drawerTask)renderDrawer();if(ui.modal)renderModal();if(ui.settingsOpen)renderSettings();}
 
@@ -2092,7 +2093,7 @@ return {score,pr,fields,next,postpone,progress,insights,habits,color,style,optio
 })()
 
 const Hub=(()=>{
-const names={home:'Ringkasan',kan:'Kanban',matrix:'Matriks Eisenhower',match:'Pilih sesuai situasi',smart:'Daftar pintar',habit:'Kebiasaan',goal:'Tujuan',note:'Catatan',template:'Template',weekly:'Evaluasi mingguan',bin:'Sampah',safe:'Pengaturan'}
+const names={home:'Ringkasan',weekPlan:'Minggu Ini',kan:'Kanban',matrix:'Matriks Eisenhower',match:'Pilih sesuai situasi',smart:'Daftar pintar',habit:'Kebiasaan',goal:'Tujuan',note:'Catatan',template:'Template',weekly:'Evaluasi mingguan',bin:'Sampah',safe:'Pengaturan'}
 const menu={...names,board:'Papan Tulis',calendar:'Kalender',plan:'Rencana cerdas',stats:'Momentum',inbox:'Inbox',tasks:'Semua tugas'}
 const b=(a,l,id='')=>`<button type="button" data-h="${a}" data-key="${esc(id)}">${esc(l)}</button>`
 const nav=k=>`<button data-action="nav" data-view="${k}">${menu[k]}</button>`
@@ -2123,6 +2124,63 @@ function parse(t){
  s=s.replace(/\b(?:selama\s+)?(\d{1,3})\s*menit\b/i,(_,v)=>{t.est=Math.max(1,+v);return ' '});
  t.tags=tags.join(' ');t.title=s.trim().replace(/\s+/g,' ')||t.title;
 }
+function mondayOf(day){
+ const [year,month,date]=day.split('-').map(Number);
+ return addDays(day,-((new Date(year,month-1,date).getDay()+6)%7));
+}
+function balanceText(total,reserve,allocated){
+ const left=total-reserve-allocated;
+ return allocated+' menit dialokasikan · '+(left<0?'Melebihi kapasitas '+(-left):'Sisa '+left)+' menit';
+}
+function weeklyPlanner(){
+ const start=mondayOf(D()),plan=state.weekPlans?.[start]||{};
+ const goals=arr('goal');
+ const rows=goals.map(goal=>{
+  const entry=(plan.entries||[]).find(item=>item.id===goal.id)||{};
+  const next=state.tasks.filter(t=>t.goal===goal.id&&t.status==='active'&&!['someday','deps'].includes(t.project)&&!t.delegate?.personId&&lane(t)!==2)
+   .sort((a,b)=>Pro27.score(b)-Pro27.score(a))[0];
+  return `<fieldset data-week-goal="${esc(goal.id)}"><legend>${esc(goal.name)}</legend>
+   <p>${goal.due?'Tenggat '+esc(goal.due)+' · ':''}${next?'Langkah berikutnya: '+esc(next.title):'Belum ada langkah aktif yang siap.'}</p>
+   <label>Ukuran keberhasilan target<input name="measure" maxlength="240" value="${esc(goal.measure||'')}" placeholder="Contoh: proposal terkirim"></label>
+   <label class="weekChoice"><input type="checkbox" name="chosen" ${entry.chosen?'checked':''}> Prioritaskan minggu ini</label>
+   <label>Komitmen minggu ini<input name="commitment" maxlength="240" value="${esc(entry.commitment||'')}" placeholder="Contoh: selesaikan draf Bab 1"></label>
+   <label>Jatah menit<input type="number" name="allocation" min="0" max="10080" value="${esc(entry.minutes??0)}" required></label></fieldset>`;
+ }).join('');
+ const allocated=(plan.entries||[]).filter(e=>e.chosen&&goals.some(g=>g.id===e.id)).reduce((sum,e)=>sum+e.minutes,0);
+ return `<p>${fmtLong(start)} – ${fmtLong(addDays(start,6))}</p>
+ <form id="weekPlanner" data-week="${start}"><fieldset><legend>Kapasitas minggu ini</legend>
+ <label>Menit tersedia setelah agenda tetap<input type="number" required min="0" max="10080" name="available" value="${esc(plan.available??0)}"></label>
+ <label>Cadangan untuk urusan mendadak (menit)<input type="number" required min="0" max="10080" name="reserve" value="${esc(plan.reserve??0)}"></label>
+ <output aria-live="polite">${balanceText(plan.available||0,plan.reserve||0,allocated)}</output></fieldset>
+ ${rows||'<p>Tambahkan target melalui menu Tujuan untuk mulai membagi waktu.</p>'}<button>Simpan rencana mingguan</button></form>`+nav('goal');
+}
+function readWeek(form){
+ const entries=Array.from(form.querySelectorAll('[data-week-goal]'),row=>({
+  id:row.dataset.weekGoal,chosen:row.elements.chosen.checked,
+  commitment:row.elements.commitment.value.trim(),minutes:Number(row.elements.allocation.value)
+ }));
+ return {available:Number(form.elements.available.value),reserve:Number(form.elements.reserve.value),entries};
+}
+document.addEventListener('input',event=>{
+ const form=event.target.closest('#weekPlanner');
+ if(!form)return;
+ const plan=readWeek(form);
+ const allocated=plan.entries.reduce((sum,e)=>sum+(e.chosen?e.minutes:0),0);
+ form.querySelector('output').textContent=balanceText(plan.available,plan.reserve,allocated);
+});
+document.addEventListener('submit',event=>{
+ const form=event.target;
+ if(form.id!=='weekPlanner')return;
+ event.preventDefault();
+ const plan=readWeek(form);
+ for(const row of form.querySelectorAll('[data-week-goal]')){
+  const goal=arr('goal').find(g=>g.id===row.dataset.weekGoal);
+  if(goal)goal.measure=row.elements.measure.value.trim();
+ }
+ (state.weekPlans??={})[form.dataset.week]=plan;
+ save();renderMain();toast('Rencana mingguan diperbarui.');
+});
+
 function targetPlan(){
  const goals=arr('goal'), goal=goals.find(g=>g.id===state.focusGoal);
  const selector='<label>Target utama <select id="focusGoal35"><option value="">Pilih target</option>'+goals.map(g=>'<option value="'+esc(g.id)+'" '+(g===goal?'selected':'')+'>'+esc(g.name)+'</option>').join('')+'</select></label>';
@@ -2141,7 +2199,7 @@ function targetPlan(){
   else body+='<p>'+(slotLeft(D())<=0?'Slot highlight hari ini sudah penuh.':ready.length?'Langkah berikutnya melebihi waktu yang tersedia. Pecah menjadi langkah lebih kecil atau tinjau rencana hari ini.':'Tambahkan langkah berikutnya atau tinjau tugas yang sudah terjadwal.')+'</p>';
   body+=stepForm(goal);
  }
- return '<section class="panel"><h3>Fokus target</h3>'+body+nav('goal')+' '+nav('plan')+'</section>';
+ return '<section class="panel"><h3>Fokus target</h3>'+body+nav('weekPlan')+' '+nav('goal')+' '+nav('plan')+'</section>';
 }
 function stepForm(goal){
  return '<form data-target-step="'+esc(goal.id)+'"><label>Langkah berikutnya<input required maxlength="250" name="title" placeholder="Contoh: tulis paragraf pembuka"></label><label>Menit<input required type="number" min="1" max="1440" name="minutes" value="15"></label><button>Tambah langkah</button></form>';
@@ -2163,6 +2221,7 @@ document.addEventListener('submit',event=>{
 function page(k){
 let d=D(),a=active(),done=state.tasks.filter(t=>t.status==='done'&&t.completedAt&&dstr(new Date(t.completedAt))>=week()),late=a.filter(t=>t.due&&t.due<d),today=a.filter(t=>t.due===d||t.highlightDate===d),old=a.filter(t=>t.createdAt?.slice(0,10)<=addDays(d,-14)),h=''
 if(k==='home')h='<div class="hero25"><small>'+fmtLong(d)+'</small><h2>Apa yang ingin kamu tuntaskan?</h2>'+b('quick','＋ Tambah tugas')+Pro27.button('step0','Panduan')+'<button data-f="pick">Mulai fokus</button><button data-f="queue">Antrean fokus</button>'+b('palette','Cari · Ctrl K')+'</div>'+targetPlan()+'<div class="grid25">'+[[today.length,'Hari ini'],[late.length,'Terlambat'],[done.length,'Selesai · 7 hari']].map(([v,l])=>'<section><strong style="font-size:2rem">'+v+'</strong><br>'+l+'</section>').join('')+'</div>'+Pro27.progress()+'<div class="short27">'+['board','plan','calendar','kan','habit','stats'].map(nav).join('')+'</div><h3>Hari ini</h3>'+list(today)+'<details><summary>Semua menu LuTug</summary>'+Object.keys(menu).slice(1).map(nav).join('')+'<p>Coba ketik “Kirim laporan besok jam 09.00 30 menit #kerja” di kolom bawah. Tugas masuk ke Inbox untuk ditinjau.</p></details>'
+if(k==='weekPlan')h=weeklyPlanner();
 if(k==='kan'||k==='matrix'){let is=k==='kan';h='<p>Seret kartu atau pilih kolom dari menu pada kartu. '+(is?'Memindahkan ke Selesai akan menuntaskan tugas.':'Posisi awal mengikuti bobot dan tenggat. Pilihan manual mengunci kuadran.')+'</p><div class="grid25 '+k+'">'+(is?lanes:quad).map((l,i)=>'<section data-lane="'+i+'"><b>'+l+'</b>'+(is?state.tasks.filter(t=>t.status!=='inbox'):a).filter(t=>(is?lane(t):q(t))===i).map(t=>card(t,k)).join('')+'</section>').join('')+'</div>'}
 if(k==='match'){
 let levels=['','ringan','sedang','tinggi']
@@ -2186,7 +2245,7 @@ if(k==='weekly'){
 }
 if(k==='bin')h=arr('trash').filter(t=>!byId(t.id)).map(t=>'<article>'+esc(t.title)+b('restore','Pulihkan',t.id)+'</article>').join('')||'Sampah kosong.'
 if(k==='safe')h=integrationEntry()+Pro27.options()+'<h3>Data akun ini</h3><p>Ekspor JSON secara berkala. Server menyimpan salinan sebelum perubahan pertama setiap hari (UTC).</p>'+b('export','Ekspor JSON')+b('recover','Unduh salinan harian')+b('previous','Unduh data sebelum impor')+'<h3>Pengingat</h3><p>Atur jam di detail tugas. Pengingat bekerja selama halaman aktif. Blok kalender juga diingatkan saat mulai.</p>'+b('notify','Izinkan notifikasi')+'<h3>Aksen tampilan</h3>'+['#116859','#465ac4','#92527e'].map((x,i)=>b('accent',['Giok','Indigo','Plum'][i],x)).join('')
-return '<section class="premium hub25"><small>LUTUG   /   3.5</small><h2>'+names[k]+'</h2>'+h+'</section>'
+return '<section class="premium hub25"><small>LUTUG   /   3.6</small><h2>'+names[k]+'</h2>'+h+'</section>'
 }
 function move(id,k,n){let t=byId(id);if(!t)return;if(k==='matrix')t.quad=n;else if(n===3)completeTask(id);else{if(t.status==='done')reopenTask(id);t.lane=n}save();renderAll()}
 function palette(){let p=$('#palette25');p.showModal();let f=p.querySelector('input');f.value='';f.focus();f.oninput=()=>{let s=f.value.toLowerCase();p.querySelector('div').innerHTML=Object.keys(menu).filter(k=>menu[k].toLowerCase().includes(s)).map(nav).join('')+state.tasks.filter(t=>t.title.toLowerCase().includes(s)).slice(0,20).map(t=>b('open',t.title,t.id)).join('');if(!p.querySelector('div').children.length)p.querySelector('div').textContent='Menu atau tugas tidak ditemukan. Coba kata lain.'};f.oninput()}

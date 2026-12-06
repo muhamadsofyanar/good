@@ -1,4 +1,4 @@
-# LuTug 3.5 Multiuser
+# LuTug 3.6 Multiuser
 
 Setiap akun memiliki tugas, proyek, pengaturan, serta cadangan sendiri. Server Node.js 24 menyimpan data di SQLite. Aplikasi menggunakan satu server dan satu volume persisten.
 
@@ -75,3 +75,9 @@ Buka Ringkasan → Fokus target → Tujuan. Buat target dengan tanggal opsional,
 Saran memilih satu langkah aktif berdasarkan prioritas, bobot, dan tenggat tugas yang muat dalam sisa anggaran menit. Tugas yang menunggu, didelegasikan, ditunda, atau sudah menjadi highlight dilewati. Tekan “Jadikan highlight hari ini” untuk memasukkannya ke papan. Atur waktu tersedia di Rencana cerdas. Progres menghitung tugas terkait yang selesai.
 
 Untuk memperbarui instalasi Docker, gunakan sumber baru dengan konfigurasi dan volume lama, lalu jalankan docker compose up -d --build.
+
+## LuTug 3.6 — Minggu Ini
+
+Buka Minggu Ini dari menu atau Ringkasan. Masukkan waktu tersedia setelah agenda tetap dan cadangan, dalam menit. Untuk setiap tujuan, tulis ukuran keberhasilan, centang prioritas minggu ini, lalu isi komitmen dan jatah waktu. Hanya alokasi target yang dicentang masuk perhitungan. Selisih kapasitas ditampilkan saat mengetik. Tekan Simpan rencana mingguan untuk menyimpan semua perubahan.
+
+Ukuran keberhasilan mengikuti tujuan lintas minggu. Prioritas, komitmen, alokasi, dan kapasitas disimpan per akun untuk minggu Senin–Minggu menurut tanggal lokal. Minggu baru dimulai kosong. Data pengguna 3.5 dapat dipakai dengan volume yang sama.
