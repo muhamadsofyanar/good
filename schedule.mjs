@@ -99,11 +99,13 @@ export function scheduler(db,deliver){
       const {uid,provider,time,zone}=row;
       const local=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
       const [day,clock]=local.split(' ');
-      if(clock!==time||row.last===day)continue;
+      const minutes=value=>Number(value.slice(0,2))*60+Number(value.slice(3));
+      const delay=minutes(clock)-minutes(time);
+      if(delay<0||delay>=60||row.last===day)continue;
       try{
         if(!db.prepare('UPDATE schedules SET last=? WHERE uid=? AND provider=? AND time=? AND zone=? AND last IS NOT ?').run(day,uid,provider,time,zone,day).changes)continue;
         const user=db.prepare('SELECT state FROM users WHERE id=?').get(uid);
-        await send(uid,provider,buildDigest(JSON.parse(user.state)?.tasks||[],'day',day,zone),'Otomatis');
+        await send(uid,provider,buildDigest(JSON.parse(user.state)?.tasks||[],'day',day,zone).slice(0,3500),'Otomatis');
       }catch{/* Outcome remains unconfirmed. Avoid duplicate delivery. */}
     }
   }

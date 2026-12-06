@@ -4,29 +4,49 @@ body{background:radial-gradient(ellipse at 15% 5%,#d1e6dc,transparent 55%),#f5f3
 main{background:#fffdf8;width:min(100%,420px);border:1px solid #d6dfd7;border-radius:24px;padding:clamp(22px,5vw,40px);box-shadow:0 18px 60px #193c3714}
 h1{letter-spacing:-.07em;font-size:42px;margin:0}main>p{margin:6px 0 28px}label{font-weight:600}input,button{border:1px solid #aabbb2;border-radius:10px;font:inherit}input{margin-bottom:6px}small{color:#52635c}button{background:#eff4ef;color:#193c37}button:focus-visible,input:focus-visible{outline:3px solid #39836f;outline-offset:2px}#reveal{padding:4px 0;background:transparent;border:0;color:#17594a;font-size:14px;margin-bottom:14px}form [role=alert]:empty{display:none}
 </style>
-<main><h1>LuTug</h1><p>Masuk ke ruang kerja pribadi Anda.</p><form>
-<label>Nama pengguna<input name="name" required pattern="[a-z0-9_.\-]{3,64}" autocomplete="username"></label><small>3–64 karakter berupa huruf kecil, angka, titik, garis bawah, atau tanda hubung.</small>
-<label>Kata sandi<input name="password" required minlength="12" maxlength="256" type="password" autocomplete="current-password"></label><small>Minimal 12 karakter.</small><button id="reveal" type="button" aria-pressed="false">Tampilkan kata sandi</button><br>
-<button value="login">Masuk</button> <button value="register">Buat akun</button><p role="alert"></p></form></main>
+<main><h1>LuTug</h1><p>Ruang kerja pribadi Anda.</p>
+<label>Tindakan <select id="mode"><option value="login">Masuk</option><option value="register">Buat akun</option><option value="reset">Lupa kata sandi</option><option value="bind">Kaitkan email akun lama</option></select></label>
+<form><label>Nama pengguna<input name="name" required pattern="[a-z0-9_.\-]{3,64}" autocomplete="username"></label><small>3–64 karakter. Gunakan huruf kecil, angka, titik, garis bawah, atau tanda hubung.</small>
+<label>Email pemulihan<input name="email" type="email" autocomplete="email" required></label>
+<label><span id="passLabel"></span><input name="password" type="password" required minlength="12" maxlength="256"></label>
+<label>Kode dari email<input name="code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required></label>
+<button id="submit"></button> <button id="again" formnovalidate>Minta kode lagi</button>
+<p role="status" aria-live="polite"></p></form></main>
 <script>
-const reveal=document.querySelector('#reveal');
-reveal.onclick=()=>{
- const field=document.querySelector('[name=password]');
- const visible=field.type==='password';
- field.type=visible?'text':'password';
- reveal.setAttribute('aria-pressed',String(visible));
- reveal.textContent=visible?'Sembunyikan kata sandi':'Tampilkan kata sandi';
+const form=document.querySelector('form'), mode=document.querySelector('#mode'),submit=document.querySelector('#submit'),again=document.querySelector('#again'),statusText=document.querySelector('[role=status]');
+const labels={login:'Masuk',register:'Buat akun',reset:'Simpan kata sandi baru',bind:'Kaitkan email'};
+let confirmCode=false,busy=false;
+function field(name,show){
+ const input=form.elements.namedItem(name);
+ input.disabled=!show;
+ input.parentElement.hidden=!show;
+}
+function render(){
+ const m=mode.value;
+ field('email',['register','bind'].includes(m)&&!confirmCode);
+ field('password',m==='login'||m==='bind'||confirmCode);
+ form.elements.password.autocomplete=['register','reset'].includes(m)?'new-password':'current-password';
+ document.querySelector('#passLabel').textContent=(['reset','register'].includes(m)?'Kata sandi baru':'Kata sandi')+' (minimal 12 karakter)';
+ field('code',confirmCode);
+ form.elements.name.readOnly=confirmCode;
+ submit.textContent=m==='login'||confirmCode?labels[m]:'Kirim kode';
+ again.hidden=!confirmCode;
+}
+mode.onchange=()=>{confirmCode=false;form.reset();statusText.textContent='';render()};
+
+form.onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ const m=mode.value,request=m!=='login'&&(!confirmCode||e.submitter===again);
+ busy=true;mode.disabled=submit.disabled=again.disabled=true;
+ try{
+ const data=Object.fromEntries(new FormData(form));
+ if(request){data.email=form.elements.email.value;if(m!=='bind')delete data.password;delete data.code;}
+ const r=await fetch('/'+(request?'request-':'')+m,{method:'POST',headers:{'Content-Type':'application/json','X-LuTug':'1'},body:JSON.stringify(data)});
+ if(!r.ok){statusText.textContent=({400:'Periksa isian atau minta kode baru jika kode kedaluwarsa.',401:'Nama pengguna atau kata sandi salah.',409:'Nama pengguna atau email pemulihan sudah terdaftar.',429:'Tunggu satu menit sebelum mencoba lagi.',502:'Penyedia email tidak mengonfirmasi pengiriman.',503:'Pengirim email belum disiapkan oleh pengelola.'})[r.status]||'Permintaan gagal.';return}
+ if(request){confirmCode=true;render();statusText.textContent=m==='reset'?'Jika akun memiliki email terverifikasi, kode akan dikirim. Kode berlaku 10 menit.':'Periksa email Anda. Kode berlaku 10 menit.';form.elements.code.focus();return}
+ if(m==='login'||m==='register')return location.replace('/');
+ mode.value='login';mode.onchange();statusText.textContent=m==='reset'?'Kata sandi diperbarui. Silakan masuk.':'Email berhasil dikaitkan. Silakan masuk.';
+ }catch{statusText.textContent='Server tidak dapat dihubungi.'}finally{busy=false;mode.disabled=submit.disabled=again.disabled=false}
 };
-document.querySelector('form').onsubmit=async e=>{
- e.preventDefault();const form=e.target;
- if(form.dataset.busy)return;
- const action=e.submitter?.value||'login';
- form.dataset.busy='1';
- const submits=form.querySelectorAll('button[value]');
- submits.forEach(button=>button.disabled=true);
- form.querySelector('[role=alert]').textContent=action==='login'?'Sedang masuk…':'Membuat akun…';
- try{const r=await fetch('/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-LuTug':'1'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
- if(r.ok)return location.replace('/');
- form.querySelector('[role=alert]').textContent=({401:'Nama pengguna atau kata sandi salah.',409:'Nama pengguna sudah digunakan.',429:'Terlalu banyak percobaan. Tunggu satu menit.'})[r.status]||'Periksa data akun lalu coba lagi.';
- }catch{form.querySelector('[role=alert]').textContent='Server tidak dapat dihubungi.'}finally{delete form.dataset.busy;submits.forEach(button=>button.disabled=false)}
-}</script></html>
+render();
+</script></html>

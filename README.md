@@ -4,7 +4,7 @@ Setiap akun memiliki tugas, proyek, pengaturan, serta cadangan sendiri. Server N
 
 ## Menjalankan di komputer lokal
 
-Dari direktori yang berisi Dockerfile, jalankan:
+Siapkan pengirim email sesuai bagian “Email akun dan pengingat”. Dari direktori yang berisi Dockerfile, jalankan:
 
     LOCAL_HTTP=1 docker compose up --build -d
 
@@ -14,7 +14,7 @@ Buka http://localhost:8080, pilih **Buat akun**, lalu gunakan **Masuk** pada kun
 
 ## Deployment HTTPS
 
-Pada Coolify, gunakan Dockerfile, arahkan domain HTTPS ke port internal 8080 dan pasang volume persisten pada /app/data dengan izin tulis untuk pengguna node. Biarkan LOCAL_HTTP tidak disetel agar cookie sesi memerlukan HTTPS. Jika menggunakan Compose, reverse proxy pada host dapat meneruskan lalu lintas ke 127.0.0.1:8080. Gunakan satu replika. Registrasi terbuka untuk pengunjung. Sesi berlaku tujuh hari. Pemulihan kata sandi mandiri, penagihan, dan proyek bersama lintas akun belum tersedia.
+Pada Coolify, gunakan Dockerfile, arahkan domain HTTPS ke port internal 8080 dan pasang volume persisten pada /app/data dengan izin tulis untuk pengguna node. Biarkan LOCAL_HTTP tidak disetel agar cookie sesi memerlukan HTTPS. Jika menggunakan Compose, reverse proxy pada host dapat meneruskan lalu lintas ke 127.0.0.1:8080. Gunakan satu replika. Registrasi terbuka untuk pengunjung. Sesi berlaku tujuh hari. Pemulihan mandiri memakai email terverifikasi.
 
 ## Migrasi dan penggunaan
 
@@ -55,3 +55,11 @@ Evaluasi mingguan → Tindak lanjut menampilkan tugas aktif yang lewat tenggat a
 Ketik tugas di Quick Add. Enter atau tombol plus menyimpan ke Inbox. Aktifkan langsung membuat tugas aktif dan membuka detailnya. Bagian Jadwal pengingat di server menggunakan tugas yang telah tersimpan beserta aturan tiap kanal. Tekan Periksa lagi untuk memperbarui status. Sudah diproses menandakan percobaan pengiriman telah dicatat.
 
 Pengaturan → Integrasi → pilih kanal, simpan tujuan, lalu pilih Kirim pesan tes. Konfirmasi sebelum pengiriman. Periksa pesan pada perangkat tujuan. Jalankan node verify.mjs dan node verify-reminders.mjs untuk verifikasi lokal tanpa menghubungi penyedia.
+
+## Email akun dan pengingat (3.2.1)
+
+Tetapkan MAILKETING_TOKEN dan MAILKETING_FROM di lingkungan server (atau .env di samping docker-compose.yml). Gunakan alamat pengirim yang telah diverifikasi di Mailketing. Terapkan dengan docker compose up -d --build menggunakan volume data yang sama. Kode pendaftaran dan pemulihan berlaku 10 menit, dengan lima kesempatan memasukkan kode dan jeda pengiriman ulang satu menit.
+
+Pengguna lama dapat masuk seperti biasa. Pilih “Kaitkan email akun lama” pada halaman masuk, masukkan kredensial saat ini dan verifikasi email sebelum memerlukan pemulihan. Pengingat tugas menggunakan konfigurasi per pengguna di Pengaturan → Integrasi. Simpan kanal, tes pengiriman, lalu aktifkan aturan pengingat. Untuk ringkasan harian, pilih jam dan zona waktu. Server dapat menyusulkan ringkasan pada hari yang sama hingga kurang dari satu jam setelah jadwal.
+
+Pengujian lokal (Node 24): node verify.mjs dan node verify-reminders.mjs. Pengujian akun menggunakan simulasi Mailketing.

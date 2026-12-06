@@ -36,6 +36,12 @@ export function connections(db, directory) {
       return {};
     }
     if(action!=='send'||!config||typeof message!=='string'||!message.trim()||message.length>3500)throw 400;
+    await sendMessage(provider,config,message);
+    return {};
+  };
+}
+
+export async function sendMessage(provider,config,message,subject='Ringkasan LuTug'){
     const headers={'Content-Type':'application/json'};
     let url,payload;
     if(provider==='telegram'){
@@ -49,13 +55,11 @@ export function connections(db, directory) {
       url='https://api.mailketing.co.id/api/v2/send';
       headers['X-Api-Token']=config.token;
       const content=message.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\n','<br>');
-      payload={from_name:'LuTug',from_email:config.from,recipient:config.to,subject:'Ringkasan LuTug',content};
+      payload={from_name:'LuTug',from_email:config.from,recipient:config.to,subject,content};
     }
     try{
       const res=await fetch(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(12000),headers,body:JSON.stringify(payload)});
       const data=await res.json();
       if(!res.ok||(provider==='telegram'?data.ok:data.success)!==true)throw 502;
     }catch{throw 502;}
-    return {};
-  };
 }

@@ -1,9 +1,9 @@
 import {scheduler} from './schedule.mjs';
 import {buildDigest} from './digest.mjs';
-import {connections} from './integrations.mjs';
+import {connections,sendMessage} from './integrations.mjs';
 import http from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
-import {randomBytes, createHash, scrypt, timingSafeEqual} from 'node:crypto';
+import {randomInt, randomBytes, createHash, scrypt, timingSafeEqual} from 'node:crypto';
 import {promisify} from 'node:util';
 import {readFileSync, mkdirSync} from 'node:fs';
 import {join} from 'node:path';
@@ -18,6 +18,31 @@ CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,name TEXT UNIQUE,salt TE
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid INTEGER,nonce TEXT,expires INTEGER);`);
 const agenda=scheduler(db,connections(db,directory));
 const integration=agenda.handle;
+db.exec(`CREATE TABLE IF NOT EXISTS account_email(uid INTEGER PRIMARY KEY,email TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS challenges(name TEXT, purpose TEXT,email TEXT,proof TEXT,expires INTEGER,tries INTEGER,PRIMARY KEY(name,purpose));`);
+const validEmail = value => typeof value==='string' && value.length<=254 && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(value);
+async function issue(name,purpose,email){
+  const config={token:process.env.MAILKETING_TOKEN,from:process.env.MAILKETING_FROM,to:email};
+  if(!config.token||!validEmail(config.from))throw 503;
+  const code=String(randomInt(100000,1000000));
+  const proof=digest(token()+code); // Per-request salt also distinguishes concurrent sends.
+  const stored=proof+digest(proof+code);
+  const now=Date.now();
+  const saved=db.prepare(`INSERT INTO challenges VALUES(?,?,?,?,?,5) ON CONFLICT(name,purpose) DO UPDATE SET
+    email=excluded.email,proof=excluded.proof,expires=excluded.expires,tries=5 WHERE challenges.expires<=?`).run(name,purpose,email,stored,now+600000,now+540000);
+  if(!saved.changes)throw 429;
+  try{await sendMessage('mailketing',config,'Kode '+purpose+' untuk akun '+name+' adalah '+code+'. Berlaku 10 menit.', 'Kode akun LuTug');}
+  catch(e){db.prepare('DELETE FROM challenges WHERE proof=?').run(stored);throw e;}
+}
+function consume(name,purpose,code){
+  const row=db.prepare('SELECT * FROM challenges WHERE name=? AND purpose=? AND expires>? AND tries>0').get(name,purpose,Date.now());
+  if(!row)throw 400;
+  if(typeof code!=='string'||digest(row.proof.slice(0,64)+code)!==row.proof.slice(64)){
+    db.prepare('UPDATE challenges SET tries=tries-1 WHERE proof=?').run(row.proof);throw 400;
+  }
+  db.prepare('DELETE FROM challenges WHERE proof=?').run(row.proof);
+  return row.email;
+}
 setInterval(()=>agenda.tick().catch(()=>{}),15000).unref();
 const html = readFileSync('index.html','utf8').replace('/*DIGEST_FUNCTION*/',()=>buildDigest.toString());
 const login = readFileSync('login.html');
@@ -58,21 +83,58 @@ http.createServer(async(req,res)=>{
       return send(200,html.replace('/*ACCOUNT_BOOT*/null',()=>boot),'text/html; charset=utf-8');
     }
     if(req.method!=='POST'||req.headers['content-type']!=='application/json'||req.headers['x-lutug']!=='1')throw 403;
-    if(path==='/login'||path==='/register'){
+    if(['/login','/register','/request-register','/request-reset','/reset','/request-bind','/bind'].includes(path)){
       const key=req.socket.remoteAddress;
       let limit=limits.get(key);
       if(!limit||limit.until<Date.now())limits.set(key,limit={count:0,until:Date.now()+60000});
       if(++limit.count>30)throw 429;
-      const {name,password}=await body(req);
+      const {name,password,email,code}=await body(req);
+      if(typeof name!=='string'||!/^[a-z0-9_.-]{3,64}$/.test(name))throw 400;
+      if(path==='/request-register'){
+        if(!validEmail(email))throw 400;
+        if(db.prepare('SELECT id FROM users WHERE name=?').get(name))throw 409;
+        await issue(name,'pendaftaran',email);return send(200);
+      }
+      if(path==='/request-reset'){
+        const contact=db.prepare('SELECT email FROM account_email JOIN users ON uid=id WHERE name=?').get(name);
+        if(contact){try{await issue(name,'pemulihan',contact.email)}catch(e){if(e!==429)throw e;}}
+        return send(200);
+      }
       if(typeof name!=='string'||!/^[a-z0-9_.-]{3,64}$/.test(name)||typeof password!=='string'||password.length<12||password.length>256)throw 400;
       let user=db.prepare('SELECT id,salt,hash FROM users WHERE name=?').get(name);
-      const salt=path==='/login'&&user?user.salt:token();
+      const salt=['/login','/request-bind','/bind'].includes(path)&&user?user.salt:token();
       const hash=await derive(password,salt,64);
       if(path==='/register'){
+        if(user)throw 409;
+        const verified=consume(name,'pendaftaran',code);
+        db.exec('BEGIN');
+        try{
         const row=db.prepare('INSERT OR IGNORE INTO users(name,salt,hash) VALUES(?,?,?)').run(name,salt,hash);
         if(!row.changes)throw 409;
         user={id:row.lastInsertRowid};
+        db.prepare('INSERT INTO account_email VALUES(?,?)').run(user.id,verified);
+        db.exec('COMMIT');
+        }catch(e){db.exec('ROLLBACK');throw e;}
+      }else if(path==='/reset'){
+        const verified=consume(name,'pemulihan',code);
+        if(!user||db.prepare('SELECT email FROM account_email WHERE uid=?').get(user.id)?.email!==verified)throw 400;
+        db.exec('BEGIN');
+        try{
+          db.prepare('UPDATE users SET salt=?,hash=? WHERE id=?').run(salt,hash,user.id);
+          db.prepare('DELETE FROM sessions WHERE uid=?').run(user.id);
+          db.exec('COMMIT');
+        }catch(e){db.exec('ROLLBACK');throw e;}
+        return send(200);
       }else if(!user||!timingSafeEqual(user.hash,hash))throw 401;
+      if(path==='/request-bind'||path==='/bind'){
+        if(db.prepare('SELECT uid FROM account_email WHERE uid=?').get(user.id))throw 409;
+        if(path==='/request-bind'){
+          if(!validEmail(email))throw 400;
+          await issue(name,'pengaitan',email);
+        }else db.prepare('INSERT INTO account_email VALUES(?,?)').run(user.id,consume(name,'pengaitan',code));
+        return send(200);
+      }
+      if(path==='/login'&&!timingSafeEqual(db.prepare('SELECT hash FROM users WHERE id=?').get(user.id).hash,hash))throw 401;
       const raw=token();
       db.prepare('INSERT INTO sessions VALUES(?,?,?,?)').run(digest(raw),user.id,token(),Date.now()+604800000);
       res.setHeader('Set-Cookie',cookie(raw,604800));

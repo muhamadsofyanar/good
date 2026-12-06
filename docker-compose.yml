@@ -6,6 +6,8 @@ services:
       - "127.0.0.1:8080:8080"
     environment:
       LOCAL_HTTP: ${LOCAL_HTTP:-0}
+      MAILKETING_TOKEN: ${MAILKETING_TOKEN:-}
+      MAILKETING_FROM: ${MAILKETING_FROM:-}
     volumes:
       - lutug_data:/app/data
 volumes:
