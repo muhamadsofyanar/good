@@ -597,7 +597,7 @@ body[data-room=night] #studio{background:#181c35}body[data-room=wine] #studio{ba
   </div>
   <span class="topdate" id="topdate"></span>
   <span id="phaseChip"></span>
-  <div class="topspace"></div>
+  <div class="topspace"></div><small id="syncLabel" role="status">Tersimpan</small><button id="signOut">Keluar</button>
   <span id="streakChip"></span>
   <button class="iconbtn" id="soundBtn" data-action="soundToggle" aria-label="Suara"></button>
   <button class="iconbtn" id="themeBtn" data-action="themeToggle" aria-label="Ganti tema"></button>
@@ -736,7 +736,6 @@ function fxLoop(){FX.raf=requestAnimationFrame(fxLoop);const c=FX.ctx;c.clearRec
   c.save();c.globalAlpha=Math.min(1,p.life/28);c.translate(p.x,p.y);c.rotate(p.rot);c.fillStyle=p.col;c.fillRect(-p.r,-p.r/2,p.r*2,p.r);c.restore();}}
 
 /* ---------- state ---------- */
-const KEY="lutug:v1";
 let state=null;
 const ui={view:"home",project:null,search:"",fstatus:"active",ftype:"all",sort:"manual",dueSoon:0,savedViewId:"",
  selected:new Set(),drawerTask:null,settingsOpen:false,sidebarOpen:false,modal:null,review:null,drag:null,lastVisible:[],
@@ -747,9 +746,42 @@ const projById=id=>state.projects.find(p=>p.id===id);
 const personById=id=>state.circle.find(p=>p.id===id);
 const projColor=t=>t.delegate&&t.delegate.personId?cssVar("--magenta"):(projById(t.project)?.color||cssVar("--slate"));
 const projName=t=>t.delegate&&t.delegate.personId?("→ "+(personById(t.delegate.personId)?.name||"Delegasi")):(projById(t.project)?.name||"Aktif");
-function save(){try{let prev=localStorage.getItem(KEY);if(prev&&localStorage.getItem(KEY+':day')!==todayStr()){JSON.parse(prev);localStorage.setItem(KEY+':daily',prev);localStorage.setItem(KEY+':day',todayStr())}}catch(e){console.warn(e)}try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){alert("Gagal menyimpan. Ekspor backup sebelum menutup halaman.");}}
-function load(){try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&Array.isArray(s.tasks)&&s.settings)return s;}}catch(e){}return null;}
-
+const account=/*ACCOUNT_BOOT*/null;
+let pending=null, busy=false, blocked=false, backupBeforeImport=null;
+const syncLabel=document.getElementById('syncLabel');
+function api(path,data){return fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-LuTug':'1','X-Workspace-Token':account.nonce},body:JSON.stringify(data)})}
+function save(){
+ pending=JSON.stringify(state);
+ if(!busy&&!blocked)void flush();
+}
+async function flush(){
+ busy=true;
+ try{
+  while(pending!==null){
+   const snapshot=pending, backup=backupBeforeImport;
+   syncLabel.textContent='Menyimpan…';
+   const r=await api('/save',{state:JSON.parse(snapshot),rev:account.rev,previous:backup});
+   if(!r.ok){
+    blocked=[401,409,413].includes(r.status);
+    throw Error(({401:'Sesi berubah.',409:'Konflik versi.',413:'Ukuran data melebihi batas.'})[r.status]||'Server tidak tersedia.');
+   }
+   account.rev++;
+   if(backupBeforeImport===backup)backupBeforeImport=null;
+   if(snapshot===pending&&!backupBeforeImport)pending=null;
+  }
+  syncLabel.textContent='Tersimpan';
+ }catch(err){
+  syncLabel.textContent=blocked?err.message+' Ekspor data lalu muat ulang.':'Belum tersimpan · mencoba lagi';
+  if(!blocked)setTimeout(()=>{if(pending&&!busy&&!blocked)void flush()},3000);
+ }finally{busy=false}
+}
+addEventListener('beforeunload',e=>{if(pending){e.preventDefault();e.returnValue=''}});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+document.getElementById('signOut').onclick=async()=>{
+ if(pending)return alert('Perubahan belum tersimpan. Tunggu sinkronisasi atau ekspor cadangan.');
+ try{const r=await api('/logout',{});if(r.ok||r.status===401)location.replace('/');else throw Error()}catch{alert('Gagal keluar. Coba lagi.')}
+};
+document.getElementById('signOut').title='Keluar dari akun '+account.name;
 const MARKERS=[{c:"#2453C9",n:"Biru"},{c:"#232823",n:"Hitam"},{c:"#D23B2E",n:"Merah"},{c:"#2F7D3B",n:"Hijau"}];
 const PROJ_COLORS=["#0F8A7A","#2E63E8","#E8871E","#4CA845","#F2B33D","#E0402F","#8A4FD3","#C2417F"];
 const REFLECTS=["Sudahkah saya jadi pasangan yang baik hari ini?","Sudahkah saya jadi orang tua yang hadir, bukan sekadar ada?","Apa satu ayat yang kalau saya renungkan malam ini, mengubah cara saya besok?","Kalau hari ini hari terakhir saya melumat tugas, tugas mana yang saya banggakan?","Kapan terakhir saya berterima kasih ke diri sendiri — bukan ke orang lain?","Apakah saya sibuk, atau saya bergerak ke arah yang benar?"];
@@ -1420,7 +1452,7 @@ function renderSettings(){
   <div style="display:flex;gap:8px;flex-wrap:wrap">
    <button class="btn small ghost" data-action="resetOpen">${I("refresh")} Reset ke data contoh</button>
    <button class="btn small danger" data-action="wipeOpen">${I("trash")} Hapus semua data</button></div>
-  <div class="d-meta">LuTug Web v1 · local-first · metode oleh Agan Khalid (agankhalid.com/lutug).<br>Aplikasi ini alat — progress Anda tetap ditentukan oleh <b>pengerjaan</b>, bukan skill ngulik tool.</div>
+  <div class="d-meta">LuTug Web v1 · ruang kerja pribadi · metode oleh Agan Khalid (agankhalid.com/lutug).<br>Aplikasi ini alat — progress Anda tetap ditentukan oleh <b>pengerjaan</b>, bukan skill ngulik tool.</div>
  </div>`;}
 
 /* ---------- modal ---------- */
@@ -1538,7 +1570,7 @@ function importData(file){
   if(!s||!Array.isArray(s.tasks)||!s.settings)throw new Error("format");
   s.projects=s.projects||[];s.circle=s.circle||[];s.logs=s.logs||[];s.savedViews=s.savedViews||[];s.pledges=s.pledges||{kept:0,total:0};s.meta=s.meta||{welcomed:true};
   if(['tasks','projects','circle','sessions','blocks','habit','goal','note','template','trash','savedViews'].some(k=>s[k]!=null&&!Array.isArray(s[k]))||s.tasks.some(t=>!t||typeof t.title!=='string'||typeof t.id!=='string')||new Set(s.tasks.map(t=>t.id)).size!==s.tasks.length)throw Error('format');
-  if(!confirm('Impor mengganti seluruh data. Sudah ekspor cadangan?'))return;localStorage.setItem(KEY+':beforeImport',JSON.stringify(state));state=s;save();applyPrefs();closeDrawer();closeSettings();closeModal();ui.selected.clear();ui.review=null;renderAll();
+  if(!confirm('Impor mengganti seluruh data. Sudah ekspor cadangan?'))return;backupBeforeImport=structuredClone(state);state=s;save();applyPrefs();closeDrawer();closeSettings();closeModal();ui.selected.clear();ui.review=null;renderAll();
   toast("Data berhasil diimport. Selamat melumat lagi!",{type:"success"});SFX.play("sacred");
  }catch(e){SFX.play("warn");toast("File tidak valid — pastikan JSON backup LuTug.",{type:"danger"});}};
  rd.readAsText(file);}
@@ -1976,7 +2008,7 @@ if(['habit','goal','note','template'].includes(k)){
 }
 if(k==='weekly'){let ms=arr('sessions').filter(x=>x.day>=week()&&x.day<=d).reduce((s,x)=>s+x.ms,0);h='<h3>'+week()+' hingga '+d+'</h3><p>'+done.length+' selesai · '+Math.round(ms/60000)+' menit fokus · '+late.length+' terlambat</p><label>Evaluasi dan prioritas berikutnya<textarea id="journal25">'+esc(state.journal?.[d]||'')+'</textarea></label><details><summary>Riwayat evaluasi</summary>'+Object.entries(state.journal||{}).map(([y,v])=>'<p>'+esc(y+' · '+v)+'</p>').join('')+'</details><h3>Perlu ditinjau · aktif minimal 14 hari</h3>'+list(old)}
 if(k==='bin')h=arr('trash').filter(t=>!byId(t.id)).map(t=>'<article>'+esc(t.title)+b('restore','Pulihkan',t.id)+'</article>').join('')||'Sampah kosong.'
-if(k==='safe')h=Pro27.options()+'<h3>Data perangkat ini</h3><p>Ekspor JSON secara berkala. Salinan harian lokal menyimpan keadaan sebelum perubahan pertama hari itu. Menghapus data situs juga menghapus salinan ini.</p>'+b('export','Ekspor JSON')+b('recover','Unduh salinan harian')+b('previous','Unduh data sebelum impor')+'<h3>Pengingat</h3><p>Atur jam di detail tugas. Pengingat bekerja selama halaman aktif. Blok kalender juga diingatkan saat mulai.</p>'+b('notify','Izinkan notifikasi')+'<h3>Aksen tampilan</h3>'+['#116859','#465ac4','#92527e'].map((x,i)=>b('accent',['Giok','Indigo','Plum'][i],x)).join('')
+if(k==='safe')h=Pro27.options()+'<h3>Data akun ini</h3><p>Ekspor JSON secara berkala. Server menyimpan salinan sebelum perubahan pertama setiap hari (UTC).</p>'+b('export','Ekspor JSON')+b('recover','Unduh salinan harian')+b('previous','Unduh data sebelum impor')+'<h3>Pengingat</h3><p>Atur jam di detail tugas. Pengingat bekerja selama halaman aktif. Blok kalender juga diingatkan saat mulai.</p>'+b('notify','Izinkan notifikasi')+'<h3>Aksen tampilan</h3>'+['#116859','#465ac4','#92527e'].map((x,i)=>b('accent',['Giok','Indigo','Plum'][i],x)).join('')
 return '<section class="premium hub25"><small>LUTUG   /   2.7</small><h2>'+names[k]+'</h2>'+h+'</section>'
 }
 function move(id,k,n){let t=byId(id);if(!t)return;if(k==='matrix')t.quad=n;else if(n===3)completeTask(id);else{if(t.status==='done')reopenTask(id);t.lane=n}save();renderAll()}
@@ -1998,7 +2030,7 @@ if(h==='remove'&&confirm('Hapus item ini beserta isinya?'))state[k]=arr(k).filte
 if(h==='use'){let t={id:uid(),title:x.name,status:'active',project:'none',est:25,desc:'',due:'',bobotO:1,bobotW:1,order:nextOrder(),createdAt:nowISO(),steps:(x.body||'').split('\n').filter(Boolean).map(name=>({name,done:false}))};state.tasks.push(t);openDrawer(t.id)}
 if(h==='restore'){let t=arr('trash').find(z=>z.id===id);if(t&&!byId(id)){state.tasks.push(t);state.trash=arr('trash').filter(z=>z.id!==id)}}
 if(h==='export')return exportData()
-if(h==='recover'||h==='previous'){let raw=localStorage.getItem(KEY+(h==='previous'?':beforeImport':':daily'));if(!raw)return alert('Salinan belum tersedia.');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.download='LuTug-cadangan.json';a.click();return}
+if(h==='recover'||h==='previous'){api('/backup',{which:h==='previous'?'previous':'daily'}).then(async r=>{if(!r.ok)return alert('Salinan tidak tersedia.');const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download='LuTug-cadangan.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}).catch(()=>alert('Server tidak dapat dihubungi.'));return}
 if(h==='notify'){alert(window.Notification?await Notification.requestPermission():'Notifikasi sistem tidak tersedia');return}
 if(h==='accent')state.accent=id
 save();renderAll()
@@ -2018,7 +2050,7 @@ return {names,page,parse,fields,timeline}
 })()
 
 /* ---------- init ---------- */
-state=load();if(!state){try{const old=localStorage.getItem(KEY);if(old)localStorage.setItem(KEY+':unreadable:'+Date.now(),old)}catch(e){alert('Periksa izin penyimpanan browser.');throw e}state=seed()}save();applyPrefs();
+state=account.state||seed();if(!account.state)save();applyPrefs();
 FX.c=$("#fx");FX.ctx=FX.c.getContext("2d");fxResize();
 renderAll();
 setInterval(()=>{renderHeader();},60000);

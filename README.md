@@ -1,30 +1,29 @@
-# LuTug Premium 2.7
+# LuTug 2.7 Multiuser
 
-## Memperbarui dari 2.5
+Setiap akun memiliki tugas, proyek, pengaturan, serta cadangan sendiri. Server Node.js 24 menyimpan data di SQLite. Aplikasi menggunakan satu server dan satu volume persisten.
 
-Ekspor JSON di Pengaturan, tutup tab lama, lalu deploy isi folder LuTug-2.7. Di Coolify pilih folder yang memuat Dockerfile sebagai direktori build dan port 80. Pertahankan protokol, domain, port dan profil browser agar data lutug:v1 tetap terbaca. Jika pindah alamat, impor JSON melalui Pengaturan. Impor mengganti data. Gunakan satu tab utama.
+## Menjalankan di komputer lokal
 
-Untuk uji lokal jalankan python -m http.server 8080 dari folder ini dan buka http://localhost:8080. Untuk instalasi gunakan HTTPS atau localhost, buka sekali secara online dan pilih Instal aplikasi atau Tambahkan ke layar utama jika tersedia. HTML mandiri untuk mencoba fitur inti. PWA memerlukan paket lengkap.
+Dari direktori yang berisi Dockerfile, jalankan:
 
-## Mulai
+    LOCAL_HTTP=1 docker compose up --build -d
 
-- Ringkasan menjadi halaman awal. Ctrl+K mencari menu dan tugas. Papan Tulis dan Pomodoro tetap tersedia.
-- Ketik “Kirim laporan besok jam 09.00 30 menit #kerja”. Periksa Inbox sebelum mengaktifkan tugas. Parser mengenali hari ini, besok, lusa, nama hari berikutnya, jam atau pukul, durasi menit dan tag sederhana. Jam dianggap waktu pengingat sekaligus tenggat.
-- Detail tugas menyediakan tag, energi, lokasi, suasana hati, tujuan dan pengingat. Gunakan Daftar pintar atau Pilih sesuai situasi untuk menyaring.
-- Kanban mendukung seret atau menu pindah. Matriks memakai bobot minimal 6 untuk penting dan tenggat paling lambat besok untuk mendesak. Pilihan manual mengunci posisi.
-- Kalender menerima tugas yang diseret ke jam atau tanggal. Periksa formulir dan simpan blok. Di HP gunakan formulir langsung.
-- Kebiasaan mencatat tujuh hari terakhir. Tujuan menghitung progres dari tugas terkait. Tahapan tahunan, bulanan dan mingguan ditulis manual. Catatan dan evaluasi tersimpan saat mengetik. Template membuat tugas aktif dengan satu langkah per baris.
-- Evaluasi mingguan mencakup tujuh hari terakhir. Usia tugas dihitung sejak dibuat. Momentum menampilkan waktu fokus.
-- Pengingat diperiksa selama halaman terbuka dan dapat terlambat jika browser tidur. Izinkan notifikasi di Cadangan & pengingat. Tidak ada push saat aplikasi ditutup.
-- Sampah memulihkan tugas yang dihapus melalui fungsi hapus tugas. Reset seluruh data dan penghapusan catatan tidak masuk Sampah.
-- Salinan lokal harian berganti otomatis dan dapat diunduh, begitu pula salinan sebelum impor. Ekspor JSON rutin ke tempat terpisah. Menghapus data situs dapat menghapus seluruh salinan lokal. Tidak ada sinkronisasi akun.
+Buka http://localhost:8080, pilih **Buat akun**, lalu gunakan **Masuk** pada kunjungan berikutnya. Alternatif tanpa Docker dengan Node.js 24:
 
-## Baru pada 2.7
+    LOCAL_HTTP=1 node server.mjs
 
-- Ringkasan > Panduan membuka tur singkat. Menu kiri dapat disembunyikan lewat ikon menu. Pengaturan menyediakan jenis huruf dan tema ruang fokus. Aksen tersedia di Tampilan, cadangan & pengingat.
-- Detail tugas menyediakan P1 (utama) hingga P4. Data lama memakai P3. Rencana cerdas menimbang prioritas, bobot dan tenggat lalu mengisi sisa slot sesuai anggaran menit setelah disetujui.
-- Atur ulang Highlight memindahkan komitmen yang terlewat ke hari yang masih cukup dalam 14 hari, tanpa mengubah tenggat atau blok kalender. Penghitung penundaan mencatat perpindahan tanggal ke depan sejak versi ini.
-- Pengulangan mendukung Senin sampai Jumat dan interval 1–365 hari. Jadwal bulanan mempertahankan tanggal asal bila tersedia. Hari libur nasional tidak dihitung.
-- Momentum menyimpan target harian dan mingguan (mulai Senin), estimasi dibanding waktu timer, dan jam mulai sesi dengan akumulasi durasi terbesar. Jam mulai tersedia untuk sesi baru. Ini indikator waktu fokus, bukan ukuran kualitas hasil.
-- Kebiasaan menampilkan 28 hari terakhir. Kalender > Ekspor .ics mengunduh blok dan tenggat aktif dalam waktu lokal. Impor ke aplikasi kalender merupakan salinan sekali ekspor.
-- Untuk mencoba tanpa server, ekstrak ZIP lalu buka index.html. Untuk instalasi dan cache offline gunakan HTTPS atau localhost. Setelah upgrade muat ulang saat online.
+## Deployment HTTPS
+
+Pada Coolify, gunakan Dockerfile, arahkan domain HTTPS ke port internal 8080 dan pasang volume persisten pada /app/data dengan izin tulis untuk pengguna node. Biarkan LOCAL_HTTP tidak disetel agar cookie sesi memerlukan HTTPS. Jika menggunakan Compose, reverse proxy pada host dapat meneruskan lalu lintas ke 127.0.0.1:8080. Gunakan satu replika. Registrasi terbuka untuk pengunjung. Sesi berlaku tujuh hari. Pemulihan kata sandi mandiri, penagihan, dan proyek bersama lintas akun belum tersedia.
+
+## Migrasi dan penggunaan
+
+Sebelum mengganti aplikasi lama, buka LuTug lama dari browser dan alamat asal, lalu ekspor JSON melalui Pengaturan. Setelah masuk ke akun tujuan di versi baru, impor berkas tersebut. Impor mengganti isi ruang kerja akun aktif. Arsip JSON mengandung data tugas, sehingga pemilik perlu menyimpannya secara privat.
+
+Tunggu indikator Tersimpan sebelum menutup halaman. Jika koneksi terputus, aplikasi mencoba kembali selama tab terbuka. Jika dua tab mengubah versi yang sama, server menerima penyimpanan pertama dan menolak versi usang. Ekspor pekerjaan tab yang mengalami konflik, muat ulang, lalu terapkan perubahan yang diperlukan. Batas badan permintaan penyimpanan ialah 8 MiB, termasuk salinan sebelum impor jika ada.
+
+## Verifikasi dan cadangan
+
+Jalankan node verify.mjs dengan Node.js 24 dari direktori aplikasi. Pengujian membuat server sementara pada port 18765 dan basis data tersendiri.
+
+Cadangkan volume secara rutin. Untuk salinan sistem berkas yang konsisten, hentikan layanan, salin seluruh direktori data, lalu jalankan kembali. Uji pemulihan dengan volume terpisah. Salinan harian di dalam aplikasi berada pada basis data yang sama.
