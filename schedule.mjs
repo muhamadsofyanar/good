@@ -1,5 +1,12 @@
 import {buildDigest} from './digest.mjs';
 const zones=['Asia/Jakarta','Asia/Makassar','Asia/Jayapura'];
+const offsets={'Asia/Jakarta':'+07:00','Asia/Makassar':'+08:00','Asia/Jayapura':'+09:00'};
+function timing(t,config){
+  const due=Date.parse(t.due+'T'+t.dueTime+offsets[config.zone]);
+  const choice=t.reminderLead&&t.reminderLead!=='default'?t.reminderLead:config.lead;
+  const leads=choice==='both'?[1440,30]:['0','30','1440'].includes(choice)?[Number(choice)]:[];
+  return {due,leads};
+}
 export function scheduler(db,deliver){
   db.exec(`CREATE TABLE IF NOT EXISTS schedules(uid INTEGER,provider TEXT,time TEXT,zone TEXT,last TEXT,PRIMARY KEY(uid,provider));
     CREATE TABLE IF NOT EXISTS deliveries(id INTEGER PRIMARY KEY,uid INTEGER,provider TEXT,stamp TEXT,kind TEXT,status TEXT)`);
@@ -16,6 +23,31 @@ export function scheduler(db,deliver){
   }
   async function handle(uid,data){
     const {provider,action,time,zone}=data;
+    if(action==='preview'){
+      const tasks=JSON.parse(db.prepare('SELECT state FROM users WHERE id=?').get(uid).state)?.tasks||[];
+      const task=tasks.find(t=>t?.id===data.id);
+      if(!task)return {text:'Tugas belum tersedia di server.'};
+      if(task.status!=='active')return {text:task.status==='inbox'?'Masih di Inbox. Aktifkan tugas untuk menjadwalkan pengingat.':'Tugas sudah selesai atau tidak aktif.'};
+      if(!task.due||!task.dueTime)return {text:'Isi tanggal dan jam tenggat terlebih dahulu.'};
+      if(task.reminderLead==='off')return {text:'Pengingat tugas ini dinonaktifkan.'};
+      const rules=db.prepare('SELECT provider,lead,zone FROM reminder_rules WHERE uid=?').all(uid);
+      if(!rules.length)return {text:'Aktifkan pengingat kanal melalui Pengaturan → Integrasi.'};
+      const lines=[];
+      for(const config of rules){
+        const {due,leads}=timing(task,config);
+        for(const lead of leads){
+          const stamp=due-lead*60000;
+          if(!Number.isFinite(stamp))continue;
+          const claimed=db.prepare('SELECT 1 FROM reminder_claims WHERE uid=? AND provider=? AND task=? AND due=? AND lead=?').get(uid,config.provider,task.id,due,lead);
+          const now=Date.now();
+          const status=claimed?'Sudah diproses':stamp>now?'Terjadwal':now-stamp<3600000&&(!lead||now<due)?'Menunggu pemeriksaan server':'Waktu terlewat';
+          const label={telegram:'Telegram',mailketing:'Email',starsender:'WhatsApp'}[config.provider];
+          const zoneLabel={'Asia/Jakarta':'WIB','Asia/Makassar':'WITA','Asia/Jayapura':'WIT'}[config.zone];
+          lines.push(label+' · '+new Date(stamp).toLocaleString('id-ID',{timeZone:config.zone,dateStyle:'medium',timeStyle:'short'})+' '+zoneLabel+' · '+status);
+        }
+      }
+      return {text:lines.join('\n')||'Periksa kembali tanggal dan jam tenggat.'};
+    }
     if(!['telegram','mailketing','starsender'].includes(provider))throw 400;
     let result={};
     if(action==='reminders'){
@@ -30,7 +62,8 @@ export function scheduler(db,deliver){
         if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!zones.includes(zone)||!(await deliver(uid,{provider,action:'status'})).saved)throw 400;
         db.prepare('INSERT INTO schedules(uid,provider,time,zone) VALUES(?,?,?,?) ON CONFLICT(uid,provider) DO UPDATE SET time=excluded.time,zone=excluded.zone').run(uid,provider,time,zone);
       }
-    }else if(action==='send')await send(uid,provider,data.message,'Manual');
+    }else if(action==='test')await send(uid,provider,'Tes kanal LuTug. Koneksi pengiriman dapat digunakan.','Tes kanal');
+    else if(action==='send')await send(uid,provider,data.message,'Manual');
     else{
       result=await deliver(uid,data);
       if(action==='remove'){clear(uid,provider);db.prepare('DELETE FROM reminder_rules WHERE uid=? AND provider=?').run(uid,provider);}
@@ -38,7 +71,7 @@ export function scheduler(db,deliver){
     return {...result,reminder:rule(uid,provider)||null,schedule:get(uid,provider)||null,history:history(uid,provider)};
   }
   async function taskAlerts(now){
-    const offsets={'Asia/Jakarta':'+07:00','Asia/Makassar':'+08:00','Asia/Jayapura':'+09:00'};
+
     db.prepare('DELETE FROM reminder_claims WHERE due<?').run(+now-86400000);
     for(const {uid,provider} of db.prepare('SELECT uid,provider FROM reminder_rules').all()){
       const readTasks=()=>JSON.parse(db.prepare('SELECT state FROM users WHERE id=?').get(uid).state)?.tasks||[];
@@ -49,9 +82,7 @@ export function scheduler(db,deliver){
         const config=rule(uid,provider);
         if(!config)break;
         if(!t||t.status!=='active'||!t.due||!t.dueTime||typeof t.id!=='string')continue;
-        const due=Date.parse(t.due+'T'+t.dueTime+offsets[config.zone]);
-        const choice=t.reminderLead&&t.reminderLead!=='default'?t.reminderLead:config.lead;
-        const leads=choice==='both'?[1440,30]:['0','30','1440'].includes(choice)?[Number(choice)]:[];
+        const {due,leads}=timing(t,config);
         for(const lead of leads){
           const age=+now-(due-lead*60000);
           if(!Number.isFinite(age)||age<0||age>=3600000||(lead>0&&+now>=due))continue;

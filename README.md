@@ -1,4 +1,4 @@
-# LuTug 2.7 Multiuser
+# LuTug 3.2 Multiuser
 
 Setiap akun memiliki tugas, proyek, pengaturan, serta cadangan sendiri. Server Node.js 24 menyimpan data di SQLite. Aplikasi menggunakan satu server dan satu volume persisten.
 
@@ -49,3 +49,9 @@ Quick Add di kolom Inbox menampilkan pratinjau saat mengetik. Contoh: “Review 
 Buka Ringkasan → Antrean fokus. Tambahkan tugas aktif, atur urutan, atau buka timer untuk satu tugas. Estimasi selesai dihitung sejak antrean dibuka dari durasi rencana tiap tugas dan jeda lima menit antartugas. Urutan disimpan pada akun. Tugas selesai otomatis tersembunyi.
 
 Evaluasi mingguan → Tindak lanjut menampilkan tugas aktif yang lewat tenggat atau berusia minimal 14 hari. Ubah tanggal langsung atau buka detail tugas.
+
+## LuTug 3.2
+
+Ketik tugas di Quick Add. Enter atau tombol plus menyimpan ke Inbox. Aktifkan langsung membuat tugas aktif dan membuka detailnya. Bagian Jadwal pengingat di server menggunakan tugas yang telah tersimpan beserta aturan tiap kanal. Tekan Periksa lagi untuk memperbarui status. Sudah diproses menandakan percobaan pengiriman telah dicatat.
+
+Pengaturan → Integrasi → pilih kanal, simpan tujuan, lalu pilih Kirim pesan tes. Konfirmasi sebelum pengiriman. Periksa pesan pada perangkat tujuan. Jalankan node verify.mjs dan node verify-reminders.mjs untuk verifikasi lokal tanpa menghubungi penyedia.
