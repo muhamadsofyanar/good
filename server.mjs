@@ -1,3 +1,6 @@
+import {propose} from './ai.mjs';
+const aiLimits=new Map();
+setInterval(()=>{for(const [id,limit] of aiLimits)if(limit.until<=Date.now())aiLimits.delete(id)},60000).unref();
 import {scheduler} from './schedule.mjs';
 import {buildDigest} from './digest.mjs';
 import {connections,sendMessage} from './integrations.mjs';
@@ -141,6 +144,12 @@ http.createServer(async(req,res)=>{
       return send(200);
     }
     if(!session||req.headers['x-workspace-token']!==session.nonce)throw 401;
+    if(path==='/ai-plan'){
+      let limit=aiLimits.get(session.uid);
+      if(!limit||limit.until<=Date.now())aiLimits.set(session.uid,limit={count:0,until:Date.now()+60000});
+      if(++limit.count>6)throw 429;
+      return send(200,JSON.stringify(await propose(await body(req))),'application/json');
+    }
     if(path==='/integration')return send(200,JSON.stringify(await integration(session.uid,await body(req))),'application/json');
     if(path==='/logout'){
       db.prepare('DELETE FROM sessions WHERE token=?').run(sid);

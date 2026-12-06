@@ -1,4 +1,4 @@
-# LuTug 3.6 Multiuser
+# LuTug 3.7 Multiuser
 
 Setiap akun memiliki tugas, proyek, pengaturan, serta cadangan sendiri. Server Node.js 24 menyimpan data di SQLite. Aplikasi menggunakan satu server dan satu volume persisten.
 
@@ -81,3 +81,9 @@ Untuk memperbarui instalasi Docker, gunakan sumber baru dengan konfigurasi dan v
 Buka Minggu Ini dari menu atau Ringkasan. Masukkan waktu tersedia setelah agenda tetap dan cadangan, dalam menit. Untuk setiap tujuan, tulis ukuran keberhasilan, centang prioritas minggu ini, lalu isi komitmen dan jatah waktu. Hanya alokasi target yang dicentang masuk perhitungan. Selisih kapasitas ditampilkan saat mengetik. Tekan Simpan rencana mingguan untuk menyimpan semua perubahan.
 
 Ukuran keberhasilan mengikuti tujuan lintas minggu. Prioritas, komitmen, alokasi, dan kapasitas disimpan per akun untuk minggu Senin–Minggu menurut tanggal lokal. Minggu baru dimulai kosong. Data pengguna 3.5 dapat dipakai dengan volume yang sama.
+
+## LuTug 3.7 — Ceritakan target saya
+
+Isi OPENAI_API_KEY di environment server atau .env di sebelah docker-compose.yml. Pilihan OPENAI_MODEL menggunakan gpt-4o-mini secara default. Gunakan docker compose up -d --build dengan volume lama. Akun yang masuk dapat menggunakan layanan dengan biaya API pada kunci server.
+
+Buka Ceritakan target saya. Pilih tujuan atau buat tujuan baru, ceritakan kebutuhan dan waktu, lalu minta usulan. Anda dapat menyunting hasil, kinerja, proses, tugas, estimasi dan tanda selesai atau meminta revisi. Saat disimpan, tugas pilihan menjadi aktif, terhubung ke tujuan, dan menitnya ditambahkan ke jatah tujuan minggu ini. Periksa sisa kapasitas di Minggu Ini. Usulan sementara hilang jika halaman dimuat ulang.
