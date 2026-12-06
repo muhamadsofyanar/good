@@ -1,52 +1,120 @@
-<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Akun LuTug</title>
-<style>*{box-sizing:border-box}body{background:#f7f4ec;color:#193c37;font:16px system-ui;margin:0;min-height:100vh;display:grid;place-items:center}main{width:min(90vw,370px)}input{display:block;width:100%;padding:12px;margin:5px 0 15px}button{padding:10px 20px;cursor:pointer}button[value=login]{background:#174e43;color:white}small{display:block;margin-bottom:18px}
-body{background:radial-gradient(ellipse at 15% 5%,#d1e6dc,transparent 55%),#f5f3ec;padding:20px}
-main{background:#fffdf8;width:min(100%,420px);border:1px solid #d6dfd7;border-radius:24px;padding:clamp(22px,5vw,40px);box-shadow:0 18px 60px #193c3714}
-h1{letter-spacing:-.07em;font-size:42px;margin:0}main>p{margin:6px 0 28px}label{font-weight:600}input,button{border:1px solid #aabbb2;border-radius:10px;font:inherit}input{margin-bottom:6px}small{color:#52635c}button{background:#eff4ef;color:#193c37}button:focus-visible,input:focus-visible{outline:3px solid #39836f;outline-offset:2px}#reveal{padding:4px 0;background:transparent;border:0;color:#17594a;font-size:14px;margin-bottom:14px}form [role=alert]:empty{display:none}
-</style>
-<main><h1>LuTug</h1><p>Ruang kerja pribadi Anda.</p>
-<label>Tindakan <select id="mode"><option value="login">Masuk</option><option value="register">Buat akun</option><option value="reset">Lupa kata sandi</option><option value="bind">Kaitkan email akun lama</option></select></label>
-<form><label>Nama pengguna<input name="name" required pattern="[a-z0-9_.\-]{3,64}" autocomplete="username"></label><small>3–64 karakter. Gunakan huruf kecil, angka, titik, garis bawah, atau tanda hubung.</small>
-<label>Email pemulihan<input name="email" type="email" autocomplete="email" required></label>
-<label><span id="passLabel"></span><input name="password" type="password" required minlength="12" maxlength="256"></label>
-<label>Kode dari email<input name="code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required></label>
-<button id="submit"></button> <button id="again" formnovalidate>Minta kode lagi</button>
-<p role="status" aria-live="polite"></p></form></main>
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akun LuTug</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:#f4f4ed;color:#153c35;font:16px/1.5 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;padding:32px 18px}
+main{width:min(100%,970px);background:white;display:grid;grid-template-columns:43% 57%;border-radius:28px;box-shadow:0 20px 65px #183b3014;overflow:hidden}
+aside{position:relative;isolation:isolate;background:#103f35;color:#fffdf2;padding:45px 38px 235px}
+.brand{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:750;letter-spacing:-1px}
+.brand b{background:#d7ee9f;color:#143e33;border-radius:12px;width:37px;text-align:center}
+aside p{font:normal clamp(36px,4vw,50px)/1.08 Georgia,serif;letter-spacing:-1.5px;margin:66px 0 18px}
+aside em{color:#d8eda8}aside span{color:#d4e7df;display:block;max-width:285px}
+svg{position:absolute;bottom:0;left:0;width:100%;z-index:-1}
+section{padding:42px clamp(30px,5vw,72px);align-self:center;min-width:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;font-size:14px;font-weight:650;min-height:44px;padding:0 6px;color:#176453}
+button:hover{color:#092d24;text-decoration:underline}button:disabled{cursor:wait;opacity:.65}
+nav{display:flex;background:#eff3ef;border-radius:14px;padding:4px;margin-bottom:27px}
+nav button{flex:1;border-radius:10px;color:#536860}nav [aria-pressed=true]{background:white;box-shadow:0 2px 6px #143e3319;color:#103f35}
+h1{font-size:29px;line-height:1.2;letter-spacing:-1px;margin:8px 0}
+#intro,small{color:#586c65;font-size:14px;overflow-wrap:anywhere}#intro{margin:0 0 22px}
+label{display:block;font-size:14px;font-weight:650;margin-top:17px}
+input{width:100%;display:block;border:1px solid #b8c9c2;padding:13px 14px;font-size:16px;line-height:1.4;background:#fff;border-radius:11px;margin-top:6px}
+input:focus{border-color:#176453;box-shadow:0 0 0 4px #deeee6;outline:none}
+button:focus-visible{outline:3px solid #25826a;outline-offset:2px}
+small{display:block;font-size:13px;margin-top:5px}
+#pw{position:relative}#pw input{padding-right:103px}#show{position:absolute;right:8px;bottom:3px;font-size:13px}
+#code{letter-spacing:.32em;font-size:20px}
+#submit{background:#125342;color:white;width:100%;font-size:16px;border-radius:12px;min-height:51px;margin-top:22px}
+#submit:hover{background:#0d4033;text-decoration:none}
+footer{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;margin-top:10px}
+footer button{padding:0;font-size:13px}
+#step{font-size:12px;font-weight:700;letter-spacing:.1em;color:#29715c}
+[role=status]:not(:empty){padding:11px 14px;border-radius:10px;font-size:14px;background:#edf6ec;margin:12px 0 0}
+[role=status]:empty{margin:0}[role=status].error:not(:empty){background:#fff1ea;color:#972e16}
+@media(max-width:740px){body{padding:12px}main{display:block;max-width:480px;border-radius:21px}aside{padding:17px 23px;overflow:hidden}aside p,aside span{display:none}svg{width:180px;left:auto;right:0}section{padding:24px 21px}nav{margin-bottom:21px}h1{font-size:26px}footer{justify-content:space-around}}
+</style></head><body>
+<main><aside><div class="brand"><b aria-hidden="true">✓</b> LuTug</div>
+<p>Lumat tugas,<br><em>satu per satu.</em></p><span>Catat yang terlintas, pilih yang penting, lalu fokus sampai selesai.</span>
+<svg viewBox="0 0 420 230" aria-hidden="true"><circle cx="285" cy="114" r="67" fill="#f5d998"/>
+<path fill="#7eaa87" d="M0 125Q90 43 215 125T420 97V230H0Z"/>
+<path fill="#43826b" d="M0 184C185 194 224 62 420 101V230H0Z"/>
+<path fill="#226251" d="M0 110Q120 122 210 181T420 157V230H0Z"/>
+<path fill="#d4e8af" d="M105 230C88 182 313 185 285 145C333 183 155 190 177 230Z"/></svg></aside>
+<section><nav aria-label="Akses akun"><button data-mode="login">Masuk</button><button data-mode="register">Buat akun</button></nav>
+<div id="step"></div><h1></h1><p id="intro"></p>
+<form method="post" novalidate>
+<div><label for="name">Nama pengguna</label><input id="name" name="name" required pattern="[a-z0-9_.\-]{3,64}" maxlength="64" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="contoh: sofyan" aria-describedby="hint"><small id="hint">3–64 karakter. Gunakan huruf kecil, angka, titik, garis bawah, atau tanda hubung.</small></div>
+<div><label for="email">Email pemulihan</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="nama@contoh.com"></div>
+<div><label for="code">Kode verifikasi</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></div>
+<div id="pw"><label for="password" id="passLabel"></label><input id="password" name="password" type="password" required minlength="12" maxlength="256" aria-describedby="min"><button type="button" id="show" aria-controls="password">Tampilkan</button></div>
+<small id="min">Minimal 12 karakter.</small>
+<p role="status" aria-live="polite"></p>
+<button id="submit"></button>
+<footer><button id="edit" type="button">Ubah data</button><button id="again" formnovalidate>Kirim ulang kode</button><button type="button" data-mode="reset">Lupa kata sandi?</button><button type="button" data-mode="bind">Kaitkan email akun lama</button><button type="button" id="back" data-mode="login">Kembali ke Masuk</button></footer></form></section></main>
 <script>
-const form=document.querySelector('form'), mode=document.querySelector('#mode'),submit=document.querySelector('#submit'),again=document.querySelector('#again'),statusText=document.querySelector('[role=status]');
-const labels={login:'Masuk',register:'Buat akun',reset:'Simpan kata sandi baru',bind:'Kaitkan email'};
-let confirmCode=false,busy=false;
-function field(name,show){
- const input=form.elements.namedItem(name);
- input.disabled=!show;
- input.parentElement.hidden=!show;
+const $=s=>document.querySelector(s),form=$('form'),submit=$('#submit'),again=$('#again'),statusText=$('[role=status]'),pw=$('#password'),code=$('#code'),show=$('#show');
+const mode={value:'login'}, labels={login:'Masuk',register:'Buat akun',reset:'Simpan kata sandi baru',bind:'Kaitkan email'};
+let confirmCode=false,busy=false,until=0;
+function field(name,visible){
+ const el=form.elements.namedItem(name);
+ el.disabled=!visible;
+ el.parentElement.hidden=!visible;
 }
+function tick(){
+ const left=Math.ceil((until-Date.now())/1000);
+ again.disabled=busy||left>0;
+ again.textContent=left>0?'Kirim ulang dalam '+left+' dtk':'Kirim ulang kode';
+}
+setInterval(tick,1000);
+function mask(){pw.type='password';show.textContent='Tampilkan'}
+show.onclick=()=>{if(pw.type==='text')mask();else{pw.type='text';show.textContent='Sembunyikan'}};
 function render(){
- const m=mode.value;
- field('email',['register','bind'].includes(m)&&!confirmCode);
- field('password',m==='login'||m==='bind'||confirmCode);
- form.elements.password.autocomplete=['register','reset'].includes(m)?'new-password':'current-password';
- document.querySelector('#passLabel').textContent=(['reset','register'].includes(m)?'Kata sandi baru':'Kata sandi')+' (minimal 12 karakter)';
- field('code',confirmCode);
- form.elements.name.readOnly=confirmCode;
- submit.textContent=m==='login'||confirmCode?labels[m]:'Kirim kode';
- again.hidden=!confirmCode;
+ const m=mode.value,login=m==='login',reg=m==='register',bind=m==='bind';
+ $('nav').hidden=!login&&!reg;
+ document.querySelectorAll('[data-mode]').forEach(b=>{if(b.closest('nav'))b.setAttribute('aria-pressed',String(b.dataset.mode===m));else b.hidden=b.id==='back'?login||reg:!login});
+ $('#step').textContent=login?'':'LANGKAH '+(confirmCode?2:1)+' DARI 2';
+ $('h1').textContent=confirmCode?'Verifikasi email':({login:'Selamat datang kembali',register:'Buat akun LuTug',reset:'Atur ulang kata sandi',bind:'Kaitkan email akun lama'})[m];
+ $('#intro').textContent=confirmCode?(m==='reset'?'Jika akun memiliki email terverifikasi, periksa kotak masuk Anda.':'Masukkan 6 digit yang dikirim ke '+$('#email').value+'.')+' Kode berlaku 10 menit.':({login:'Masuk untuk melanjutkan tugas Anda.',register:'Kami akan mengirim kode verifikasi ke email Anda. Setelah itu, buat kata sandi.',reset:'Masukkan nama pengguna untuk meminta kode pemulihan.',bind:'Masukkan data akun lama dan email untuk pemulihan akun.'})[m];
+ field('name',!confirmCode);field('email',(reg||bind)&&!confirmCode);field('code',confirmCode);
+ field('password',login||bind||confirmCode);
+ $('#hint').hidden=!reg;$('#min').hidden=pw.disabled||login||bind;
+ pw.autocomplete=reg||m==='reset'?'new-password':'current-password';
+ $('#passLabel').textContent=reg||m==='reset'?'Kata sandi baru':'Kata sandi';
+ submit.textContent=busy?'Memproses…':login||confirmCode?labels[m]:'Kirim kode verifikasi';
+ again.hidden=$('#edit').hidden=!confirmCode;
+ document.querySelectorAll('button').forEach(b=>b.disabled=busy);
+ form.querySelectorAll('input').forEach(i=>i.readOnly=busy);
+ tick();
 }
-mode.onchange=()=>{confirmCode=false;form.reset();statusText.textContent='';render()};
-
+function clear(){statusText.textContent='';statusText.className=''}
+mode.onchange=()=>{confirmCode=false;form.reset();mask();clear();render()};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(mode.value!==b.dataset.mode){mode.value=b.dataset.mode;mode.onchange();$('#name').focus()}});
+$('#edit').onclick=()=>{confirmCode=false;code.value='';if(mode.value!=='bind')pw.value='';mask();clear();render();$('#name').focus()};
+form.oninput=clear;
 form.onsubmit=async e=>{
  e.preventDefault();if(busy)return;
  const m=mode.value,request=m!=='login'&&(!confirmCode||e.submitter===again);
- busy=true;mode.disabled=submit.disabled=again.disabled=true;
+ clear();statusText.className='error';
+ for(const i of form.querySelectorAll('input:enabled')){
+  if(request&&confirmCode&&i!==pw)continue;
+  if(request&&confirmCode&&m!=='bind')continue;
+  if(i!==pw)i.value=i.value.trim();
+  if(!i.validity.valid||(i===pw&&pw.value.length<12)){
+   statusText.textContent={name:'Gunakan 3–64 karakter berupa huruf kecil, angka, titik, garis bawah, atau tanda hubung.',email:'Masukkan alamat email yang lengkap.',code:'Masukkan 6 digit kode dari email.',password:'Gunakan kata sandi minimal 12 karakter.'}[i.name];
+   i.focus();return;
+  }
+ }
+ const data=Object.fromEntries(new FormData(form));data.name=$('#name').value;
+ busy=true;mask();render();
  try{
- const data=Object.fromEntries(new FormData(form));
  if(request){data.email=form.elements.email.value;if(m!=='bind')delete data.password;delete data.code;}
  const r=await fetch('/'+(request?'request-':'')+m,{method:'POST',headers:{'Content-Type':'application/json','X-LuTug':'1'},body:JSON.stringify(data)});
  if(!r.ok){statusText.textContent=({400:'Periksa isian atau minta kode baru jika kode kedaluwarsa.',401:'Nama pengguna atau kata sandi salah.',409:'Nama pengguna atau email pemulihan sudah terdaftar.',429:'Tunggu satu menit sebelum mencoba lagi.',502:'Penyedia email tidak mengonfirmasi pengiriman.',503:'Pengirim email belum disiapkan oleh pengelola.'})[r.status]||'Permintaan gagal.';return}
- if(request){confirmCode=true;render();statusText.textContent=m==='reset'?'Jika akun memiliki email terverifikasi, kode akan dikirim. Kode berlaku 10 menit.':'Periksa email Anda. Kode berlaku 10 menit.';form.elements.code.focus();return}
+ if(request){confirmCode=true;until=Date.now()+60000;code.value='';clear();render();code.focus();return}
  if(m==='login'||m==='register')return location.replace('/');
  mode.value='login';mode.onchange();statusText.textContent=m==='reset'?'Kata sandi diperbarui. Silakan masuk.':'Email berhasil dikaitkan. Silakan masuk.';
- }catch{statusText.textContent='Server tidak dapat dihubungi.'}finally{busy=false;mode.disabled=submit.disabled=again.disabled=false}
+ }catch{statusText.textContent='Server tidak dapat dihubungi.'}finally{busy=false;render()}
 };
 render();
-</script></html>
+</script></body></html>

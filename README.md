@@ -63,3 +63,7 @@ Tetapkan MAILKETING_TOKEN dan MAILKETING_FROM di lingkungan server (atau .env di
 Pengguna lama dapat masuk seperti biasa. Pilih “Kaitkan email akun lama” pada halaman masuk, masukkan kredensial saat ini dan verifikasi email sebelum memerlukan pemulihan. Pengingat tugas menggunakan konfigurasi per pengguna di Pengaturan → Integrasi. Simpan kanal, tes pengiriman, lalu aktifkan aturan pengingat. Untuk ringkasan harian, pilih jam dan zona waktu. Server dapat menyusulkan ringkasan pada hari yang sama hingga kurang dari satu jam setelah jadwal.
 
 Pengujian lokal (Node 24): node verify.mjs dan node verify-reminders.mjs. Pengujian akun menggunakan simulasi Mailketing.
+
+## 3.2.2 — Halaman akun
+
+Perubahan hanya pada login.html dan catatan ini. Gunakan konfigurasi email serta volume data lama. Untuk menggabungkan ke rilis berikutnya, salin login.html sebelum build. Tidak perlu migrasi basis data.
