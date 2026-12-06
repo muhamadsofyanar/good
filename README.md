@@ -33,3 +33,7 @@ Cadangkan volume secara rutin. Untuk salinan sistem berkas yang konsisten, henti
 Buka Pengaturan → Integrasi & ringkasan tugas. Pilih kanal, isi token dan satu tujuan, lalu simpan. Mailketing memerlukan email pengirim dari domain terverifikasi. Starsender menggunakan Device API Key. Untuk Telegram, isi token bot dan Chat ID. Pilih agenda hari ini atau tujuh hari, baca pratinjau, lalu tekan Kirim ringkasan. Pengiriman manual memakai tujuan tersimpan dan dapat memakai kuota penyedia.
 
 Konfigurasi disimpan per akun. Cadangkan seluruh volume data termasuk connections.key bersama basis data untuk memulihkan koneksi. Ekspor JSON ruang kerja hanya berisi data aplikasi. Putuskan menghapus konfigurasi kanal pada akun aktif.
+
+## Agenda dan produktivitas (2.9)
+
+Di Pengaturan → Integrasi & ringkasan tugas, pilih tiga prioritas hari ini atau review tujuh hari terakhir. Salin ringkasan untuk digunakan sendiri. Untuk pengiriman otomatis, simpan kanal terlebih dahulu, centang Aktifkan, pilih jam dan WIB/WITA/WIT, lalu simpan jadwal. Server harus aktif pada menit yang dipilih. Agenda otomatis memakai tugas yang sudah tersimpan di server. Setiap kanal menampilkan lima percobaan pengiriman terbaru. Status diterima penyedia berarti permintaan disetujui layanan. Jadwal yang terlewat saat server mati tidak dikirim susulan.

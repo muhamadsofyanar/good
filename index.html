@@ -637,8 +637,8 @@ body[data-room=night] #studio{background:#181c35}body[data-room=wine] #studio{ba
 <p data-hint></p><label>Token API<input name="token" type="password" autocomplete="off"></label>
 <label data-sender>Email pengirim<input type="email" name="from"></label><label><span data-destination>Tujuan</span><input name="to"></label>
 <button data-conn="save">Simpan kanal</button> <button data-conn="remove" disabled>Putuskan</button>
-<hr><label>Ringkasan<select name="period"><option value="day">Agenda hari ini</option><option value="week">Agenda tujuh hari</option></select></label>
-<pre name="preview"></pre><button data-conn="send" disabled>Kirim ringkasan</button> <button data-close>Tutup</button><p role="status"></p>
+<hr><label>Ringkasan<select name="period"><option value="day">Agenda hari ini</option><option value="week">Agenda tujuh hari</option><option value="focus">Tiga prioritas hari ini</option><option value="review">Review tujuh hari terakhir</option></select></label>
+<button type="button" data-copy>Salin ringkasan</button><pre name="preview"></pre><button data-conn="send" disabled>Kirim ringkasan</button> <button data-close>Tutup</button><hr><h3>Agenda harian otomatis</h3><label><span><input type="checkbox" name="enabled"> Aktifkan untuk kanal ini</span></label><label>Jam pengiriman<input type="time" name="clock" value="07:00"></label><label>Zona waktu<select name="zone"><option value="Asia/Jakarta">WIB</option><option value="Asia/Makassar">WITA</option><option value="Asia/Jayapura">WIT</option></select></label><button data-conn="schedule">Simpan jadwal</button><h3>Riwayat pengiriman</h3><ul data-history></ul><p role="status"></p>
 </fieldset></dialog>
 <style>#connectionHub{background:var(--surface);color:var(--ink);width:min(94vw,520px);max-height:90vh;border:0;border-radius:18px;padding:20px}#connectionHub::backdrop{background:#132d34aa}#connectionHub fieldset{border:0;min-width:0}#connectionHub label:not([hidden]){display:grid;gap:4px;margin:10px 0}#connectionHub :is(select,input,button){font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;color:inherit;background:var(--surface2)}#connectionHub pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:22vh;overflow:auto;font:inherit}#connectionHub button:disabled{opacity:.5}</style>
 <script>
@@ -1442,22 +1442,15 @@ const hubHints={
  starsender:'Gunakan Device API Key dari perangkat WhatsApp yang terhubung.',
  telegram:'Gunakan token dari BotFather. Untuk chat pribadi, buka bot dan tekan Start terlebih dahulu.'
 };
+/*DIGEST_FUNCTION*/
 function refreshDigest(){
- const today=todayStr(),end=addDays(today,6);
- const tasks=state.tasks.filter(t=>t.status==='active'&&t.due);
- const weekly=hubField('period').value==='week';
- const upcoming=tasks.filter(t=>t.due>=today&&t.due<=(weekly?end:today));
- const late=tasks.filter(t=>t.due<today);
- const lines=[(weekly?'Agenda tujuh hari':'Agenda hari ini')+' · '+today];
- for(const [label,items] of [['Lewat tenggat',late],['Jatuh tempo',upcoming]]){
-   lines.push('',label+' ('+items.length+')');
-   items.sort((a,b)=>a.due.localeCompare(b.due));
-   for(const t of items.slice(0,10))lines.push('• '+t.due+' · '+String(t.title).slice(0,100));
-   if(items.length>10)lines.push('… dan '+(items.length-10)+' tugas lainnya');
-   if(!items.length)lines.push('Tidak ada tugas.');
- }
- hubField('preview').textContent=lines.join('\n');
+ const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
+ hubField('preview').textContent=buildDigest(state.tasks,hubField('period').value,todayStr(),zone);
 }
+hub.querySelector('[data-copy]').onclick=async()=>{
+ try{await navigator.clipboard.writeText(hubField('preview').textContent);hub.querySelector('[role=status]').textContent='Ringkasan disalin.'}
+ catch{const range=document.createRange();range.selectNodeContents(hubField('preview'));const selection=getSelection();selection.removeAllRanges();selection.addRange(range);hub.querySelector('[role=status]').textContent='Teks dipilih. Gunakan perintah Salin.'}
+};
 async function hubAction(action){
  const provider=hubField('provider').value;
  const feedback=hub.querySelector('[role=status]');
@@ -1467,20 +1460,28 @@ async function hubAction(action){
  try{
    const data={action,provider};
    if(action==='save')Object.assign(data,{to:hubField('to').value.trim(),from:hubField('from').value.trim(),token:hubField('token').value.trim()});
+   if(action==='schedule')Object.assign(data,{time:hubField('enabled').checked?hubField('clock').value:'',zone:hubField('zone').value});
+   if(action==='schedule'&&hubField('enabled').checked&&!data.time)throw Error('Pilih jam pengiriman.');
    if(action==='send')data.message=hubField('preview').textContent;
    const response=await api('/integration',data);
    if(!response.ok)throw Error(response.status===502?'Pengiriman belum terkonfirmasi. Periksa kanal sebelum mencoba lagi.':response.status===401?'Sesi berakhir. Masuk kembali.':'Periksa token dan format alamat tujuan.');
    const result=await response.json();
+   hubField('enabled').checked=!!result.schedule;
+   hubField('clock').value=result.schedule?.time||'07:00';
+   hubField('zone').value=result.schedule?.zone||'Asia/Jakarta';
+   const history=hub.querySelector('[data-history]');
+   history.replaceChildren(...(result.history.length?result.history.map(x=>new Date(x.stamp).toLocaleString('id-ID')+' · '+x.kind+' · '+x.status):['Belum ada pengiriman.']).map(text=>{const li=document.createElement('li');li.textContent=text;return li}));
    const saved=action==='status'?result.saved:action!=='remove';
    if(action==='status'||action==='remove'){
      hubField('to').value=result.to||'';
      hubField('from').value=result.from||'';
    }
    hubField('token').value='';
+   hub.querySelector('[data-conn=schedule]').disabled=!saved;
    hubField('token').placeholder=saved?'Tersimpan · isi untuk mengganti':'Masukkan token';
    hub.querySelector('[data-conn=send]').disabled=!saved;
    hub.querySelector('[data-conn=remove]').disabled=!saved;
-   feedback.textContent=action==='send'?'Penyedia menerima ringkasan.':saved?'Konfigurasi tersimpan.':'Kanal belum dikonfigurasi.';
+   feedback.textContent=action==='schedule'?(result.schedule?'Jadwal aktif.':'Jadwal dinonaktifkan.'):action==='send'?'Penyedia menerima ringkasan.':saved?'Konfigurasi tersimpan.':'Kanal belum dikonfigurasi.';
  }catch(error){feedback.textContent=error.message;}
  finally{controls.disabled=false;}
 }

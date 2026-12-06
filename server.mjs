@@ -1,3 +1,5 @@
+import {scheduler} from './schedule.mjs';
+import {buildDigest} from './digest.mjs';
 import {connections} from './integrations.mjs';
 import http from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
@@ -14,8 +16,10 @@ db.exec(`PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,name TEXT UNIQUE,salt TEXT,hash BLOB,
  state TEXT, rev INTEGER DEFAULT 0,daily TEXT,day TEXT,previous TEXT);
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid INTEGER,nonce TEXT,expires INTEGER);`);
-const integration=connections(db,directory);
-const html = readFileSync('index.html','utf8');
+const agenda=scheduler(db,connections(db,directory));
+const integration=agenda.handle;
+setInterval(()=>agenda.tick().catch(()=>{}),15000).unref();
+const html = readFileSync('index.html','utf8').replace('/*DIGEST_FUNCTION*/',()=>buildDigest.toString());
 const login = readFileSync('login.html');
 const assets = new Map(['192.png','512.png','sw.js','manifest.webmanifest'].map(file=>['/'+file,readFileSync(file)]));
 const token = ()=>randomBytes(32).toString('hex');
