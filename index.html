@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Premium 2.5 | LuTug — Lumat Tugas, Bukan Koleksi Tugas</title>
+<title>Premium 2.7 | LuTug — Lumat Tugas, Bukan Koleksi Tugas</title>
 <meta name="description" content="Papan kerja metode LuTug: Tangkep → Putuskan → Highlight. Efektif & Efisien.">
 <meta name="theme-color" content="#0F5C52">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F5C52'/%3E%3Cpath d='M18 34l10 10 20-24' stroke='%23F2B33D' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -566,6 +566,25 @@ kbd{font-family:var(--body);font-size:.66rem;font-weight:800;padding:2px 6px;bor
 #main{padding-bottom:165px}.nav-item.active{border-left:3px solid var(--accent25)}
 @media(min-width:1300px){body:has(#drawer.open) #main{margin-right:440px}body:has(#drawer.open) #dScrim{display:none}}
 @media(max-width:760px){.grid25.matrix{grid-template-columns:1fr}#captureBar{bottom:calc(58px + env(safe-area-inset-bottom))}#dock25{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--surface);padding-bottom:env(safe-area-inset-bottom);z-index:39}#dock25 button{text-align:center;padding:14px 2px;font-size:13px}#miniF{bottom:126px}}
+</style><style>
+@media(min-width:861px){#burger{display:grid}.slim27 #sidebar{display:none}}
+body[data-face=modern]{font-family:Inter,system-ui,sans-serif}
+body[data-face=classic]{font-family:Georgia,serif}
+body[data-face=mono]{font-family:Consolas,monospace}
+body[data-room=night] #studio{background:#181c35}body[data-room=wine] #studio{background:#452339}
+#studio{box-shadow:0 28px 90px #0005}#dialF{font-variant-numeric:tabular-nums;letter-spacing:-2px}
+#guide27{margin:auto;max-width:min(94vw,500px);line-height:1.65}#guide27::backdrop{background:#102737aa}
+.meters27,.short27{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.meters27>div,.box27{padding:20px;background:var(--surface2);border:1px solid var(--line);border-radius:17px}
+.box27{margin:14px 0;line-height:1.6}.meters27 progress{width:100%;accent-color:var(--accent25)}
+.short27{grid-template-columns:repeat(3,minmax(0,1fr))}.short27 button{font-weight:700;min-height:52px}
+.habit27{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));max-width:460px;gap:4px}
+.premium .habit27 button{padding:9px 0;margin:0;background:var(--surface2);color:var(--ink)}
+.premium .habit27 button[aria-pressed=true]{background:#13725f;color:white}
+.premium summary{cursor:pointer;padding:12px 0;font-weight:700}
+#sidebar .nav-item{border-radius:10px;margin-bottom:2px}
+.hero25 h2{max-width:600px;line-height:1.15}
+@media(max-width:600px){.short27{grid-template-columns:1fr 1fr}.meters27>div{padding:10px}.meters27 h3{font-size:15px}.premium button{min-height:42px}.hero25 button{margin:3px 0}.hub25 .grid25:not(.kan):not(.matrix){grid-template-columns:1fr}.premium select{min-width:0}}
 </style></head>
 <body>
 <div id="bgfx" aria-hidden="true"></div>
@@ -588,7 +607,7 @@ kbd{font-family:var(--body);font-size:.66rem;font-weight:800;padding:2px 6px;bor
 <div id="shell">
   <aside id="sidebar" aria-label="Navigasi"></aside>
   <div id="scrim" data-action="closeSidebar"></div>
-  <dialog id="palette25"><button>Tutup ×</button><input placeholder="Cari menu atau tugas"><div></div></dialog><main id="main"></main>
+  <dialog class="premium" id="guide27"></dialog><dialog id="palette25"><button>Tutup ×</button><input placeholder="Cari menu atau tugas"><div></div></dialog><main id="main"></main>
 </div>
 
 <div id="captureBar">
@@ -871,16 +890,10 @@ function visibleTasks(){
 /* ---------- mutasi inti ---------- */
 function nextOrder(){return Math.max(0,...state.tasks.map(t=>t.order||0))+10;}
 function spawnNext(t){
- const base=t.due||todayStr();let nd;
- if(t.recurring==="daily")nd=addDays(base,1);
- else if(t.recurring==="weekly")nd=addDays(base,7);
- else if(t.recurring==="every3")nd=addDays(base,3);
- else if(t.recurring==="monthly"){const[y,m,d]=base.split("-").map(Number);const dt=new Date(y,m,d);const day=dt.getDate();
-  const nx=new Date(y,m,1);const last=new Date(nx.getFullYear(),nx.getMonth()+1,0).getDate();nx.setDate(Math.min(day,last));nd=dstr(nx);}
- else return null;
- if(nd<=todayStr())nd=addDays(todayStr(),t.recurring==="daily"?1:t.recurring==="every3"?3:t.recurring==="weekly"?7:30);
+ if(state.tasks.some(x=>x.parentRepeat===t.id))return null;
+ const nd=Pro27.next(t);if(!nd)return null;
  const c=Object.assign({},t,{id:uid(),status:"active",completedAt:null,highlightDate:null,hOrder:0,due:nd,createdAt:nowISO(),order:nextOrder(),dep:t.dep?Object.assign({},t.dep,{log:[]}):null});
- c.alarm="";c.sent="";c.lane=0;c.steps=(t.steps||[]).map(x=>({...x,done:false}));state.tasks.push(c);return c;}
+ c.parentRepeat=t.id;c.delays=[];c.anchor=t.anchor||+(t.due||todayStr()).slice(-2);c.alarm="";c.sent="";c.lane=0;c.steps=(t.steps||[]).map(x=>({...x,done:false}));state.tasks.push(c);return c;}
 function completeTask(id,ev){
  const t=byId(id);if(!t||t.status==="done")return;
  if(state.timer?.id===id)Studio.finish();const wasH=!!t.highlightDate;const before=todayActive();
@@ -919,7 +932,7 @@ function setHighlights(ids,date){
  const left=slotLeft(date);
  if(ids.length>left){SFX.play("warn");toast(`Slot ${relDay(date).toLowerCase()} tinggal <b>${Math.max(0,left)}</b>. Kapasitas itu janji, bukan target.`,{type:"warn"});return false;}
  let seq=highlightsOn(date).length;
- ids.forEach(id=>{const t=byId(id);if(!t)return;t.highlightDate=date;t.hOrder=seq++;state.pledges.total++;});
+ ids.forEach(id=>{const t=byId(id);if(!t)return;Pro27.postpone(t,t.highlightDate,date);t.highlightDate=date;t.hOrder=seq++;state.pledges.total++;});
  save();SFX.play("sacred");renderAll();
  toast(`${ids.length>1?ids.length+" task":"Task"} ditulis di papan ${relDay(date).toLowerCase()}. <b>Ini janji suci.</b>`,{type:"success"});
  return true;}
@@ -959,13 +972,13 @@ function renderSidebar(){
   return `<button class="nav-item ${ui.project===p.id?"active":""}" data-action="proj" data-id="${p.id}">
    <span class="proj-dot" style="background:${p.color}"></span> ${esc(p.name)} <span class="proj-count">${n||""}</span></button>`;}).join("");
  $("#sidebar").innerHTML=`
-  ${nav("home","spark","Ringkasan · 2.5")}<button class="nav-item" data-h="palette">Cari menu · Ctrl K</button><div class="nav-label">Ritual</div>
+  ${nav("home","spark","Ringkasan · 2.7")}<button class="nav-item" data-h="palette">Cari menu · Ctrl K</button><div class="nav-label">Ritual</div>
   ${nav("board","pen","Papan Tulis")}${nav("plan","spark","Rencana cerdas")}${nav("calendar","cal","Kalender")}
 <button class="nav-item" data-f="pick">${I("clock")} Pomodoro & Fokus</button>
   ${nav("inbox","inbox","Inbox",`<span class="nav-badge ${ic?"":"zero"} ${bump?"bump":""}">${ic}</span>`)}
   ${nav("review","moon","Putuskan")}
-  <div class="nav-label">Task</div>
-  ${nav("tasks","list","Semua Task")}${Object.entries(Hub.names).slice(1).map(([k,l])=>nav(k,({kan:'list',matrix:'spark',habit:'check',weekly:'chart',safe:'clock'})[k]||'list',l)).join('')}
+  <div class="nav-label">Kelola tugas</div>
+  ${nav("tasks","list","Semua Task")}${Object.entries(Hub.names).slice(1).map(([k,l])=>({habit:'<div class="nav-label">Perkembangan</div>',note:'<div class="nav-label">Sumber daya</div>',bin:'<div class="nav-label">Data</div>'}[k]||"")+nav(k,({kan:'list',matrix:'spark',habit:'check',weekly:'chart',safe:'clock'})[k]||'list',l)).join('')}
   ${nav("deps","link","Dependencies",overdue?`<span class="nav-dot" title="Ada yang lewat jadwal"></span>`:"")}
   ${nav("circle","users","Circle")}
   <div class="nav-label">Project</div>
@@ -977,10 +990,10 @@ function renderSidebar(){
 
 /* ---------- render: komponen ---------- */
 function chipHTML(t){
- const c=[];const bl=bobotLabel(t);
+ const c=[`<span class="chip" style="border-left:3px solid ${["","#d44646","#cb8523","#297aab","#85928e"][Pro27.pr(t)]}">P${Pro27.pr(t)}</span>`];const bl=bobotLabel(t);
  if(t.status!=="inbox")c.push(`<span class="chip ${bobotClass(t)}">${bl}</span>`);
  if(t.project!=="none"||t.delegate)c.push(`<span class="chip proj"><span class="proj-dot" style="background:${projColor(t)};width:7px;height:7px"></span>${esc(projName(t))}</span>`);
- if(t.recurring&&t.recurring!=="none")c.push(`<span class="chip recur">${I("refresh")}${recurLabel(t.recurring)}</span>`);
+ if(t.recurring&&t.recurring!=="none")c.push(`<span class="chip recur">${I("refresh")}${t.recurring==="workdays"?"Senin–Jumat":t.recurring==="interval"?"Tiap "+(Number(t.interval)||2)+" hari":recurLabel(t.recurring)}</span>`);
  if(t.dep)c.push(`<span class="chip dep">${I("link")}${esc(t.dep.person)}</span>`);
  if(t.due){const over=t.due<todayStr()&&t.status==="active";const td=t.due===todayStr();
   c.push(`<span class="chip due ${over?"over":td?"today":""}">${I("cal")}${over?"Lewat · ":""}${relDay(t.due)}${t.dueTime?" "+t.dueTime:""}</span>`);}
@@ -1317,9 +1330,9 @@ function renderMain(){
   case"circle":html=vCircle();break;
   case"stats":html=vStats();break;
   default:html=Object.hasOwn(Hub.names,ui.view)?Hub.page(ui.view):vTasks();}
- $("#main").innerHTML=(ui.view==='board'?'<section style="background:#103e43;color:white;padding:16px;border-radius:16px;margin-bottom:16px"><strong>LuTug · Premium 2.5</strong> <button class="focusGo" data-f="pick">Mulai Pomodoro</button><button class="focusGo" data-action="nav" data-view="plan">Rencana cerdas</button><button class="focusGo" data-action="nav" data-view="calendar">Kalender</button><button class="focusGo" data-action="nav" data-view="stats">Statistik</button> <button class="focusGo" data-f="review">Tutup hari</button></section>':ui.view==='stats'&&typeof window.focusReady!=='undefined'?Premium.chart()+Studio.stats():'')+html;
+ $("#main").innerHTML=(ui.view==='board'?'<section style="background:#103e43;color:white;padding:16px;border-radius:16px;margin-bottom:16px"><strong>LuTug · Premium 2.7</strong> <button class="focusGo" data-f="pick">Mulai Pomodoro</button><button class="focusGo" data-action="nav" data-view="plan">Rencana cerdas</button><button class="focusGo" data-action="nav" data-view="calendar">Kalender</button><button class="focusGo" data-action="nav" data-view="stats">Statistik</button> <button class="focusGo" data-f="review">Tutup hari</button></section>':ui.view==='stats'&&typeof window.focusReady!=='undefined'?Pro27.insights()+Premium.chart()+Studio.stats():'')+html;
  if(fid){const n=document.getElementById(fid);if(n){n.focus({preventScroll:true});try{if(ss!==null)n.setSelectionRange(ss,se);}catch(e){}}}}
-function renderAll(){document.documentElement.style.setProperty('--accent25',state.accent||'#116859');renderHeader();renderSidebar();renderMain();if(ui.drawerTask)renderDrawer();if(ui.modal)renderModal();if(ui.settingsOpen)renderSettings();}
+function renderAll(){Pro27.style();document.documentElement.style.setProperty('--accent25',state.accent||'#116859');renderHeader();renderSidebar();renderMain();if(ui.drawerTask)renderDrawer();if(ui.modal)renderModal();if(ui.settingsOpen)renderSettings();}
 
 /* ---------- drawer detail ---------- */
 function openDrawer(id){ui.drawerTask=id;ui.settingsOpen=false;$("#settings").classList.remove("open");renderDrawer();
@@ -1345,7 +1358,7 @@ function renderDrawer(){
  <div class="d-head"><b>${isInbox?"Putuskan task":isDone?"Task selesai":"Detail task"}</b>
   <span class="chip ${bobotClass(t)}">${bobotLabel(t)}</span>
   <button class="iconbtn" data-action="drawerClose" aria-label="Tutup">${I("x")}</button></div>
- <div class="d-body">${isDone?'':`<button class="focusGo" data-f="open" data-v="${esc(t.id)}">Mulai Lumat · Checklist</button>`}${Hub.fields(t)}${decide}${hlInfo}${hlBtn}
+ <div class="d-body">${isDone?'':`<button class="focusGo" data-f="open" data-v="${esc(t.id)}">Mulai Lumat · Checklist</button>`}${Pro27.fields(t)}${Hub.fields(t)}${decide}${hlInfo}${hlBtn}
   <div class="field"><label>Judul</label><input type="text" id="dwTitle" value="${esc(t.title)}" data-change="dw" data-k="title"></div>
   <div class="field"><label>Deskripsi</label><textarea data-change="dw" data-k="desc" placeholder="Detail task, konteks, langkah…">${esc(t.desc||"")}</textarea></div>
   <div class="frow">
@@ -1359,9 +1372,9 @@ function renderDrawer(){
   <div class="frow">
    <div class="field"><label>Butuh otak? ${I("spark")}</label>${seg("bobotO",t.bobotO||1)}</div>
    <div class="field"><label>Butuh waktu? ${I("clock")}</label>${seg("bobotW",t.bobotW||1)}</div></div>
-  <div class="field"><label>Berulang</label><select data-change="dw" data-k="recurring">
+  <div class="field">${t.recurring==="interval"?`<label>Interval hari (1–365)</label><input type="number" min="1" max="365" data-extra="interval" value="${Number(t.interval)||2}">`:""}<label>Berulang</label><select data-change="dw" data-k="recurring">
    <option value="none" ${t.recurring==="none"?"selected":""}>Tidak berulang</option>
-   <option value="daily" ${t.recurring==="daily"?"selected":""}>Harian</option>
+   <option value="workdays" ${t.recurring==="workdays"?"selected":""}>Senin–Jumat</option><option value="interval" ${t.recurring==="interval"?"selected":""}>Setiap N hari</option><option value="daily" ${t.recurring==="daily"?"selected":""}>Harian</option>
    <option value="every3" ${t.recurring==="every3"?"selected":""}>Tiap 3 hari</option>
    <option value="weekly" ${t.recurring==="weekly"?"selected":""}>Mingguan</option>
    <option value="monthly" ${t.recurring==="monthly"?"selected":""}>Bulanan (tanggal ${t.due?t.due.slice(8):"27"})</option></select></div>
@@ -1383,7 +1396,7 @@ function renderSettings(){
  $("#settings").innerHTML=`
  <div class="d-head"><b>Pengaturan</b><button class="iconbtn" data-action="closeSettings" aria-label="Tutup">${I("x")}</button></div>
  <div class="d-body">
-  <div class="field"><label>Nama panggilan</label><input type="text" value="${esc(s.name)}" data-change="set" data-k="name"></div>
+  <div class="premium">${Pro27.options()}</div><div class="field"><label>Nama panggilan</label><input type="text" value="${esc(s.name)}" data-change="set" data-k="name"></div>
   <div class="frow">
    <div class="field"><label>Tema</label><select data-change="set" data-k="theme"><option value="light" ${s.theme==="light"?"selected":""}>Terang — meja kerja</option><option value="dark" ${s.theme==="dark"?"selected":""}>Gelap — maghrib</option></select></div>
    <div class="field"><label>Kepadatan</label><select data-change="set" data-k="density"><option value="nyaman" ${s.density==="nyaman"?"selected":""}>Nyaman</option><option value="padat" ${s.density==="padat"?"selected":""}>Padat</option></select></div></div>
@@ -1544,7 +1557,7 @@ const actions={
   actions.closeSidebar();renderAll();window.scrollTo({top:0,behavior:"smooth"});},
  proj(el){ui.view="tasks";ui.project=el.dataset.id;ui.selected.clear();ui.search="";ui.fstatus="active";ui.ftype="all";ui.sort="manual";ui.dueSoon=0;ui.savedViewId="";
   actions.closeSidebar();renderAll();window.scrollTo({top:0,behavior:"smooth"});},
- toggleSidebar(){ui.sidebarOpen=!ui.sidebarOpen;$("#sidebar").classList.toggle("open",ui.sidebarOpen);$("#scrim").classList.toggle("show",ui.sidebarOpen);},
+ toggleSidebar(){if(innerWidth>860){state.settings.slim=!state.settings.slim;save();Pro27.style();return}ui.sidebarOpen=!ui.sidebarOpen;$("#sidebar").classList.toggle("open",ui.sidebarOpen);$("#scrim").classList.toggle("show",ui.sidebarOpen);},
  closeSidebar(){ui.sidebarOpen=false;$("#sidebar").classList.remove("open");$("#scrim").classList.remove("show");},
  soundToggle(){state.settings.sound=!state.settings.sound;save();renderHeader();if(ui.settingsOpen)renderSettings();if(state.settings.sound)SFX.play("tick");},
  themeToggle(){state.settings.theme=state.settings.theme==="dark"?"light":"dark";save();applyPrefs();renderAll();SFX.play("tick");},
@@ -1732,7 +1745,7 @@ const changeHandlers={
   else if(k==="project"){t.project=v;
    if(v==="deps"&&!t.dep)t.dep={person:"",when:addDays(todayStr(),1)+"T17:00",note:"",log:[]};
    if(v==="someday"||v==="fast")t.highlightDate=null;}
-  else if(k==="due")t.due=v;
+  else if(k==="due"){Pro27.postpone(t,t.due,v);t.due=v;t.anchor=null}
   else if(k==="dueTime")t.dueTime=v;
   else if(k==="est")t.est=clamp(parseInt(v)||15,1,600);
   else if(k==="recurring")t.recurring=v;
@@ -1805,14 +1818,14 @@ const blocks=()=>state.blocks||[],mins=n=>String(Math.floor(n/60)).padStart(2,'0
 const head=(k,h)=>'<small>LUTUG PREMIUM   /   '+k+'</small><h2>'+h+'</h2>'
 function calendar(){
 let ds=days(monday(monthly?date.slice(0,8)+'01':date),monthly?42:7)
-return '<section class="premium">'+head('AGENDA','Kalender')+B('prev','‹ Sebelumnya')+B('now','Hari ini')+B('next','Berikutnya')+B('month',monthly?'Lihat minggu':'Lihat bulan')+'<h3>'+esc(date.slice(0,7))+'</h3><div class="week">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<small>'+x+'</small>').join('')+ds.map(d=>{
+return '<section class="premium">'+head('AGENDA','Kalender')+Pro27.button('ics','Ekspor .ics')+B('prev','‹ Sebelumnya')+B('now','Hari ini')+B('next','Berikutnya')+B('month',monthly?'Lihat minggu':'Lihat bulan')+'<h3>'+esc(date.slice(0,7))+'</h3><div class="week">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<small>'+x+'</small>').join('')+ds.map(d=>{
 let n=blocks().filter(x=>x.day===d).length+state.tasks.filter(t=>t.status==='active'&&t.due===d).length
-return B('date','<span class="'+(d===date?'chosen':'')+'">'+d.slice(-2)+'<br><small>'+(n?n+' •':'·')+'</small></span>',d)}).join('')+'</div><h3>Agenda · '+date+'</h3>'+blocks().filter(x=>x.day===date).sort((a,b)=>a.start-b.start).map(x=>'<article><b>'+mins(x.start)+' – '+mins(x.end)+'</b> '+esc(byId(x.id)?.title||x.title)+' '+(byId(x.id)?.status==='active'?'<button data-f="open" data-v="'+esc(x.id)+'">Fokus</button>':'')+B('edit','Ubah',x.key)+B('del','Hapus blok',x.key)+'</article>').join('')+state.tasks.filter(t=>t.status==='active'&&t.due===date).map(t=>'<article>Tenggat · '+esc(t.title)+'</article>').join('')+Hub.timeline(date)+'<h3>Jadwalkan waktu kerja</h3><form id="blockForm"><label>Tugas <select required name="task">'+active().map(t=>'<option value="'+esc(t.id)+'">'+esc(t.title)+'</option>').join('')+'</select></label><label>Tanggal <input required type="date" name="day" value="'+date+'"></label><label>Mulai <input required type="time" name="time" value="09:00"></label><label>Menit <input required type="number" name="minutes" min="1" max="1440" value="30"></label><button>Tambah blok</button></form><p>Blok waktu dan tenggat dicatat terpisah. Tambahkan tugas aktif terlebih dahulu jika daftar kosong.</p></section>'
+return B('date','<span class="'+(d===date?'chosen':'')+'">'+d.slice(-2)+'<br><small>'+(n?n+' •':'·')+'</small></span>',d)}).join('')+'</div><h3>Agenda · '+date+'</h3>'+blocks().filter(x=>x.day===date).sort((a,b)=>a.start-b.start).map(x=>'<article style="border-left:5px solid '+Pro27.color(x)+';padding-left:12px"><b>'+mins(x.start)+' – '+mins(x.end)+'</b> '+esc(byId(x.id)?.title||x.title)+' '+(byId(x.id)?.status==='active'?'<button data-f="open" data-v="'+esc(x.id)+'">Fokus</button>':'')+B('edit','Ubah',x.key)+B('del','Hapus blok',x.key)+'</article>').join('')+state.tasks.filter(t=>t.status==='active'&&t.due===date).map(t=>'<article>Tenggat · '+esc(t.title)+'</article>').join('')+Hub.timeline(date)+'<h3>Jadwalkan waktu kerja</h3><form id="blockForm"><label>Tugas <select required name="task">'+active().map(t=>'<option value="'+esc(t.id)+'">'+esc(t.title)+'</option>').join('')+'</select></label><label>Tanggal <input required type="date" name="day" value="'+date+'"></label><label>Mulai <input required type="time" name="time" value="09:00"></label><label>Menit <input required type="number" name="minutes" min="1" max="1440" value="30"></label><button>Tambah blok</button></form><p>Blok waktu dan tenggat dicatat terpisah. Tambahkan tugas aktif terlebih dahulu jika daftar kosong.</p></section>'
 }
 function plan(){
 let d=todayStr(),used=state.tasks.filter(t=>t.highlightDate===d&&t.status==='active').reduce((s,t)=>s+(+t.est||15),0),left=(state.budget||180)-used,slots=slotLeft(d)
-let score=t=>bobotScore(t)+(t.due&&t.due<=d?12:t.due&&t.due<=addDays(d,2)?5:0)
-return '<section class="premium">'+head('HARI INI','Rencana cerdas')+'<label>Waktu tersedia hari ini (menit) <input id="budget" type="number" min="1" max="1440" value="'+(state.budget||180)+'"></label><h3>'+used+' menit terpilih · '+Math.max(0,slots)+' slot tersisa</h3><p>Urutan mempertimbangkan tenggat dan bobot. Rekomendasi menyesuaikan sisa waktu dan slot. Pilih tugas untuk memasukkannya ke Papan.</p>'+active().filter(t=>!t.highlightDate).sort((a,b)=>score(b)-score(a)).map(t=>{let m=+t.est||15,ok=m<=left&&slots>0;if(ok){left-=m;slots--}return '<article><small>'+(ok?'DIREKOMENDASIKAN':'ALTERNATIF')+'</small><h3>'+esc(t.title)+'</h3>'+m+' menit · Bobot '+bobotScore(t)+' · '+esc(t.due||'Tanpa tenggat')+' '+B('choose','Pilih',t.id)+'</article>'}).join('')+'</section>'
+let score=Pro27.score
+return '<section class="premium">'+head('HARI INI','Rencana cerdas')+Pro27.suggestions()+'<label>Waktu tersedia hari ini (menit) <input id="budget" type="number" min="1" max="1440" value="'+(state.budget||180)+'"></label><h3>'+used+' menit terpilih · '+Math.max(0,slots)+' slot tersisa</h3><p>Urutan mempertimbangkan prioritas, tenggat dan bobot. Rekomendasi menyesuaikan sisa waktu dan slot. Pilih tugas untuk memasukkannya ke Papan.</p>'+active().filter(t=>!t.highlightDate).sort((a,b)=>score(b)-score(a)).map(t=>{let m=+t.est||15,ok=m<=left&&slots>0;if(ok){left-=m;slots--}return '<article><small>'+(ok?'DIREKOMENDASIKAN':'ALTERNATIF')+'</small><h3>'+esc(t.title)+'</h3>'+m+ ' menit · P'+Pro27.pr(t)+' · Bobot '+bobotScore(t)+' · '+esc(t.due||'Tanpa tenggat')+' '+B('choose','Pilih',t.id)+'</article>'}).join('')+'</section>'
 }
 function chart(){
 let ds=days(addDays(weeks?monday(todayStr()):todayStr(),-6*(weeks?7:1)),43).filter((_,i)=>weeks?i%7===0:i<7)
@@ -1847,8 +1860,82 @@ setInterval(()=>{if(pip&&!pip.closed&&pip.document.querySelector('strong'))pip.d
 return {calendar,plan,chart,controls}
 })()
 
+const Pro27=(()=>{
+const d=todayStr,button=(a,l)=>'<button type="button" data-pro="'+a+'">'+l+'</button>',pref=()=>state.settings
+const pr=t=>Number(t.priority)||3,score=t=>(5-pr(t))*5+bobotScore(t)+(t.due&&t.due<=d()?12:t.due&&t.due<=addDays(d(),2)?5:0)
+const pool=()=>state.tasks.filter(t=>t.status==='active'&&!['deps','someday'].includes(t.project)&&!t.delegate?.personId).sort((a,b)=>score(b)-score(a))
+function recommend(){
+ let left=(state.budget||180)-highlightsOn(d()).reduce((s,t)=>s+(+t.est||15),0),slots=slotLeft(d())
+ return pool().filter(t=>{let m=+t.est||15;if(t.highlightDate||m>left||slots<=0)return false;slots--;left-=m;return true})
+}
+function moves(){
+ let booked={},out=[]
+ for(let t of pool().filter(t=>t.highlightDate&&t.highlightDate<d())){
+ for(let i=0;i<14;i++){let day=addDays(d(),i),a=booked[day]??=highlightsOn(day).slice()
+ if(a.length<state.settings.capacity&&a.reduce((s,x)=>s+(+x.est||15),0)+(+t.est||15)<=(state.budget||180)){a.push(t);out.push({t,day});break}}}
+ return out
+}
+function suggestions(){
+ let a=recommend(),m=moves()
+ return '<div class="box27"><b>Highlight pilihan hari ini</b><p>'+ (a.map(t=>'P'+pr(t)+' · '+esc(t.title)).join('<br>')||'Belum ada tugas yang sesuai sisa waktu dan slot.')+'</p>'+(a.length?button('select','Pakai pilihan ini'):'')+'</div><div class="box27"><b>Atur ulang Highlight yang terlewat</b><p>'+ (m.map(x=>esc(x.t.title)+' → '+x.day).join('<br>')||'Tidak ada usulan yang muat dalam 14 hari.')+'</p>'+(m.length?button('move','Terapkan jadwal baru'):'')+'<p>Tenggat tetap. Periksa benturan jam di Kalender.</p></div>'
+}
+function postpone(t,from,to){if(from&&to&&to>from)(t.delays??=[]).push({from,to,at:nowISO()})}
+function fields(t){return '<div class="field"><label>Prioritas · '+(t.delays||[]).length+' kali ditunda sejak v2.7</label><select data-extra="priority">'+[1,2,3,4].map(n=>'<option value="'+n+'" '+(n===pr(t)?'selected':'')+'>P'+n+' · '+['','Utama','Tinggi','Normal','Rendah'][n]+'</option>').join('')+'</select></div>'}
+function next(t){
+ let base=t.due||d(),mode=t.recurring,now=d(),a=base>now?base:now
+ if(mode==='monthly'){
+ let [y,m,n]=a.split('-').map(Number),day=t.anchor||+base.slice(-2)
+ let calc=i=>dstr(new Date(y,m-1+i,Math.min(day,new Date(y,m+i,0).getDate())))
+ return calc(0)>a?calc(0):calc(1)}
+ if(mode==='workdays'){do{a=addDays(a,1)}while([0,6].includes(new Date(a+'T12:00').getDay()));return a}
+ let n=({daily:1,every3:3,weekly:7,interval:Math.min(365,Math.max(1,Math.floor(+t.interval||2)))})[mode]
+ if(!n)return null
+ return addDays(base,n*Math.max(1,Math.floor((Date.parse(now)-Date.parse(base))/86400000/n)+1))
+}
+const weekStart=()=>addDays(d(),-((new Date().getDay()+6)%7))
+function progress(){let logs=state.sessions||[]
+ return '<div class="meters27">'+[['Hari ini',d(),pref().dayGoal||90],['Sejak Senin',weekStart(),pref().weekGoal||450]].map(([l,start,target])=>{let m=Math.round(logs.filter(x=>x.day>=start&&x.day<=d()).reduce((s,x)=>s+x.ms,0)/60000);return '<div><small>'+l+'</small><h3>'+m+' / '+target+' menit</h3><progress max="'+target+'" value="'+m+'"></progress></div>'}).join('')+'</div>'}
+function insights(){
+ let logs=state.sessions||[],hours=Array(24).fill(0),rows=new Map()
+ for(let x of logs){if(x.startAt)hours[new Date(x.startAt).getHours()]+=x.ms;let r=rows.get(x.id)||{title:x.title,ms:0};r.ms+=x.ms;rows.set(x.id,r)}
+ let peak=Math.max(...hours)
+ return '<section class="premium"><h2>Ritme fokus</h2>'+progress()+'<form id="goals27"><label>Target harian (menit)<input name="day" type="number" required min="1" max="1440" value="'+(pref().dayGoal||90)+'"></label><label>Target mingguan (menit)<input name="week" type="number" required min="1" max="10080" value="'+(pref().weekGoal||450)+'"></label><button>Simpan target</button></form><h3>Jam mulai dengan durasi fokus terbanyak</h3><p>'+(peak?pad(hours.indexOf(peak))+'.00 · '+Math.round(peak/60000)+' menit terkumpul':'Mulai sesi baru untuk melihat pola jam fokus.')+'</p><p>Seluruh durasi sesi dihitung pada jam mulainya. Riwayat tanpa waktu mulai hanya masuk total.</p><h3>Estimasi dan waktu tercatat</h3>'+([...rows].map(([id,r])=>'<article>'+esc(r.title)+'<br>Estimasi '+(byId(id)?.est||'—')+' menit · Tercatat '+Math.round(r.ms/60000)+' menit</article>').join('')||'Belum ada sesi. Pilih Mulai fokus di Ringkasan.')+'</section>'
+}
+function habits(x){let days=Array.from({length:28},(_,i)=>addDays(d(),i-27)),n=days.filter(y=>x.days.includes(y)).length
+ return '<p>'+n+' dari 28 hari terakhir · hijau berarti tercatat</p><div class="habit27">'+days.map(y=>'<button title="'+y+'" data-h="tick" data-key="'+esc(x.id)+'|'+y+'" aria-pressed="'+x.days.includes(y)+'">'+y.slice(-2)+'</button>').join('')+'</div>'}
+const color=x=>{let c=projById(byId(x.id)?.project)?.color;return /^#[a-f0-9]{6}$/i.test(c)?c:'#258b83'}
+function ics(){
+ const clean=v=>String(v).replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/[,;]/g,c=>'\\'+c)
+ const day=v=>v.replaceAll('-',''),time=(v,m)=>day(addDays(v,Math.floor(m/1440)))+'T'+pad(Math.floor(m/60)%24)+pad(m%60)+'00'
+ let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LuTug//Agenda 2.7//ID','CALSCALE:GREGORIAN']
+ function event(id,title,dates){lines.push('BEGIN:VEVENT','UID:'+encodeURIComponent(id)+'@lutug','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','SUMMARY:'+clean(title),...dates,'END:VEVENT')}
+ for(let x of state.blocks||[])event('block'+x.key,byId(x.id)?.title||x.title,['DTSTART:'+time(x.day,x.start),'DTEND:'+time(x.day,x.end)])
+ for(let t of state.tasks.filter(t=>t.status==='active'&&t.due))event('due'+t.id,'Tenggat · '+t.title,t.dueTime?['DTSTART:'+day(t.due)+'T'+t.dueTime.slice(0,5).replace(':','')+'00']:['DTSTART;VALUE=DATE:'+day(t.due),'DTEND;VALUE=DATE:'+day(addDays(t.due,1))])
+ lines.push('END:VCALENDAR')
+ let fold=s=>{let r='',n=0;for(let c of s){let m=new TextEncoder().encode(c).length;if(n+m>75){r+='\r\n ';n=1}r+=c;n+=m}return r}
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.map(fold).join('\r\n')+'\r\n'],{type:'text/calendar'}));a.download='LuTug-'+d()+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+function style(){document.body.classList.toggle('slim27',!!pref().slim);document.body.dataset.face=pref().face||'modern';document.body.dataset.room=pref().room||'sea'}
+function options(){return '<div class="box27"><h3>Huruf antarmuka</h3>'+button('modern','Modern')+button('classic','Klasik')+button('mono','Mono')+'<h3>Tema ruang fokus</h3>'+rooms()+'</div>'}
+function rooms(){return button('sea','Samudra')+button('night','Malam')+button('wine','Anggur')}
+function guide(i=0){let g=$('#guide27'),steps=[['Catat tanpa kehilangan ide','Ketik “Kirim laporan besok jam 9 #kerja” di kolom bawah. Buka Inbox dan pilih Putuskan untuk mengaktifkan tugas.','inbox'],['Pilih komitmen hari ini','Buka Rencana cerdas. Atur waktu tersedia dan tinjau rekomendasi sebelum memasukkannya ke Papan.','plan'],['Mulai dan evaluasi','Mulai Pomodoro dari Papan. Momentum menampilkan waktu fokus dan target. Ekspor cadangan secara berkala.','stats']]
+ let [title,body,view]=steps[i];g.innerHTML='<small>LU TUG   /   '+(i+1)+' DARI 3</small><h2>'+title+'</h2><p>'+body+'</p><button data-action="nav" data-view="'+view+'" onclick="this.closest(\'dialog\').close()">Buka menu</button>'+button('step'+(i+1),i===2?'Selesai':'Lanjut')+button('step3','Tutup');if(!g.open)g.showModal()}
+document.addEventListener('click',e=>{
+ let a=e.target.closest('[data-pro]')?.dataset.pro;if(!a)return
+ if(a==='ics')return ics()
+ if(a.startsWith('step'))return a==='step3'?$('#guide27').close():guide(+a.slice(-1))
+ if(a==='select'){let ids=recommend().map(t=>t.id);if(ids.length)setHighlights(ids,d());return}
+ if(a==='move'){for(let {t,day} of moves()){postpone(t,t.highlightDate,day);t.highlightDate=day;t.hOrder=highlightsOn(day).length}toast('Highlight dijadwalkan ulang.')}
+ if(['modern','classic','mono'].includes(a))pref().face=a
+ if(['sea','night','wine'].includes(a))pref().room=a
+ save();renderAll()
+})
+document.addEventListener('submit',e=>{if(e.target.id!=='goals27')return;e.preventDefault();let f=new FormData(e.target);pref().dayGoal=+f.get('day');pref().weekGoal=+f.get('week');save();renderAll();toast('Target tersimpan.')})
+return {score,pr,fields,next,postpone,progress,insights,habits,color,style,options,rooms,suggestions,button}
+})()
+
 const Hub=(()=>{
-const names={home:'Ringkasan',kan:'Kanban',matrix:'Matriks Eisenhower',match:'Pilih sesuai situasi',smart:'Daftar pintar',habit:'Kebiasaan',goal:'Tujuan',note:'Catatan',template:'Template',weekly:'Evaluasi mingguan',bin:'Sampah',safe:'Cadangan & pengingat'}
+const names={home:'Ringkasan',kan:'Kanban',matrix:'Matriks Eisenhower',match:'Pilih sesuai situasi',smart:'Daftar pintar',habit:'Kebiasaan',goal:'Tujuan',note:'Catatan',template:'Template',weekly:'Evaluasi mingguan',bin:'Sampah',safe:'Tampilan, cadangan & pengingat'}
 const menu={...names,board:'Papan Tulis',calendar:'Kalender',plan:'Rencana cerdas',stats:'Momentum',inbox:'Inbox',tasks:'Semua tugas'}
 const b=(a,l,id='')=>`<button type="button" data-h="${a}" data-key="${esc(id)}">${esc(l)}</button>`
 const nav=k=>`<button data-action="nav" data-view="${k}">${menu[k]}</button>`
@@ -1857,8 +1944,8 @@ let situation={},tag='',filter='semua',drag=''
 const lanes=['Siap','Dikerjakan','Menunggu','Selesai'],quad=['Kerjakan · penting dan mendesak','Jadwalkan · penting','Delegasikan · mendesak','Tinjau · lainnya']
 const lane=t=>t.status==='done'?3:t.lane||0,q=t=>t.quad??((bobotScore(t)>=6?0:2)+(t.due&&t.due<=addDays(D(),1)?0:1))
 const opts=(xs,n)=>xs.map((x,i)=>'<option value="'+i+'" '+(i===n?'selected':'')+'>'+x+'</option>').join('')
-function card(t,k=''){return '<article draggable="true" data-move="'+esc(t.id)+'">'+b('open',t.title,t.id)+'<div class="meta25">'+esc([t.due,t.tags,t.est+' mnt'].filter(Boolean).join(' · '))+'</div>'+(k?'<select aria-label="Pindahkan" data-shift="'+k+'" data-key="'+esc(t.id)+'">'+opts(k==='kan'?lanes:quad,k==='kan'?lane(t):q(t))+'</select>':'')+'</article>'}
-const list=ts=>ts.map(t=>card(t)).join('')||'<p>Belum ada tugas.</p>'
+function card(t,k=''){return '<article draggable="true" data-move="'+esc(t.id)+'">'+b('open',t.title,t.id)+'<div class="meta25">'+esc(["P"+Pro27.pr(t),t.due,t.tags,t.est+' mnt'].filter(Boolean).join(' · '))+'</div>'+(k?'<select aria-label="Pindahkan" data-shift="'+k+'" data-key="'+esc(t.id)+'">'+opts(k==='kan'?lanes:quad,k==='kan'?lane(t):q(t))+'</select>':'')+'</article>'}
+const list=ts=>ts.map(t=>card(t)).join('')||'<p>Belum ada tugas di sini. Tambahkan lewat kolom Inbox atau periksa filter.</p>'
 function fields(t){return '<details class="extra25" open><summary>Label, tujuan & pengingat</summary><label>Tag dipisahkan spasi<input data-extra="tags" value="'+esc(t.tags||'')+'" placeholder="#kerja #rumah"></label><label>Energi (ringan, sedang, tinggi)<select data-extra="energy">'+['','ringan','sedang','tinggi'].map(x=>'<option '+(x===t.energy?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label>Lokasi<input data-extra="place" value="'+esc(t.place||'')+'"></label><label>Suasana hati yang cocok<input data-extra="mood" value="'+esc(t.mood||'')+'"></label><label>Tujuan<select data-extra="goal"><option value="">Tanpa tujuan</option>'+arr('goal').map(g=>'<option value="'+esc(g.id)+'" '+(t.goal===g.id?'selected':'')+'>'+esc(g.name)+'</option>').join('')+'</select></label><label>Ingatkan saat aplikasi terbuka<input type="datetime-local" data-extra="alarm" value="'+esc(t.alarm||'')+'"></label></details>'}
 function parse(t){
  let s=t.title,d=D(),m=s.match(/\b(hari ini|besok|lusa|senin|selasa|rabu|kamis|jumat|sabtu|minggu)\b/i),h=s.match(/\b(?:jam|pukul)\s+([01]?\d|2[0-3])(?:[:.]([0-5]\d))?\b/i),n=s.match(/\b(\d{1,3})\s*menit\b/i),tags=s.match(/#[\w-]+/g)||[]
@@ -1870,7 +1957,7 @@ function parse(t){
 }
 function page(k){
 let d=D(),a=active(),done=state.tasks.filter(t=>t.status==='done'&&t.completedAt&&dstr(new Date(t.completedAt))>=week()),late=a.filter(t=>t.due&&t.due<d),today=a.filter(t=>t.due===d||t.highlightDate===d),old=a.filter(t=>t.createdAt?.slice(0,10)<=addDays(d,-14)),h=''
-if(k==='home')h='<div class="hero25"><small>'+fmtLong(d)+'</small><h2>Apa yang ingin kamu tuntaskan?</h2>'+b('quick','＋ Tambah tugas')+'<button data-f="pick">Mulai fokus</button>'+b('palette','Cari · Ctrl K')+'</div><div class="grid25">'+[[today.length,'Hari ini'],[late.length,'Terlambat'],[done.length,'Selesai · 7 hari']].map(([v,l])=>'<section><strong style="font-size:2rem">'+v+'</strong><br>'+l+'</section>').join('')+'</div><h3>Hari ini</h3>'+list(today)+'<h3>Jelajahi LuTug</h3>'+Object.keys(menu).slice(1).map(nav).join('')+'<p>Coba ketik “Kirim laporan besok jam 09.00 30 menit #kerja” di kolom bawah. Tugas masuk ke Inbox untuk ditinjau.</p>'
+if(k==='home')h='<div class="hero25"><small>'+fmtLong(d)+'</small><h2>Apa yang ingin kamu tuntaskan?</h2>'+b('quick','＋ Tambah tugas')+Pro27.button('step0','Panduan')+'<button data-f="pick">Mulai fokus</button>'+b('palette','Cari · Ctrl K')+'</div><div class="grid25">'+[[today.length,'Hari ini'],[late.length,'Terlambat'],[done.length,'Selesai · 7 hari']].map(([v,l])=>'<section><strong style="font-size:2rem">'+v+'</strong><br>'+l+'</section>').join('')+'</div>'+Pro27.progress()+'<div class="short27">'+['board','plan','calendar','kan','habit','stats'].map(nav).join('')+'</div><h3>Hari ini</h3>'+list(today)+'<details><summary>Semua menu LuTug</summary>'+Object.keys(menu).slice(1).map(nav).join('')+'<p>Coba ketik “Kirim laporan besok jam 09.00 30 menit #kerja” di kolom bawah. Tugas masuk ke Inbox untuk ditinjau.</p></details>'
 if(k==='kan'||k==='matrix'){let is=k==='kan';h='<p>Seret kartu atau pilih kolom dari menu pada kartu. '+(is?'Memindahkan ke Selesai akan menuntaskan tugas.':'Posisi awal mengikuti bobot dan tenggat. Pilihan manual mengunci kuadran.')+'</p><div class="grid25 '+k+'">'+(is?lanes:quad).map((l,i)=>'<section data-lane="'+i+'"><b>'+l+'</b>'+(is?state.tasks.filter(t=>t.status!=='inbox'):a).filter(t=>(is?lane(t):q(t))===i).map(t=>card(t,k)).join('')+'</section>').join('')+'</div>'}
 if(k==='match'){
 let levels=['','ringan','sedang','tinggi']
@@ -1878,10 +1965,10 @@ h='<form id="match25"><label>Menit tersedia<input name="minutes" type="number" m
 if(k==='smart'){let groups={'semua':a,'hari ini':today,'7 hari':a.filter(t=>t.due>=d&&t.due<=addDays(d,6)),'terlambat':late,'usia ≥14 hari':old};h=Object.keys(groups).map(x=>b('filter',(filter===x?'✓ ':'')+x,x)).join('')+'<p>'+b('tag','Semua tag')+[...new Set(a.flatMap(t=>(t.tags||'').split(/\s+/)).filter(Boolean))].map(x=>b('tag',x,x)).join('')+'</p><h3>'+esc(tag||'Semua tag')+'</h3>'+list(groups[filter].filter(t=>!tag||(t.tags||'').split(/\s+/).includes(tag)))}
 if(['habit','goal','note','template'].includes(k)){
  h='<form data-create="'+k+'"><input required name="name" placeholder="Nama atau judul">'+(k==='template'?'<textarea name="body" placeholder="Satu langkah per baris"></textarea>':'')+(k==='goal'?'<label>Target tanggal<input type="date" name="due"></label>':'')+'<button>Tambah</button></form>'
- if(k==='goal')h+='<p>Hubungkan tugas melalui detail tugas → Tujuan. Progres dihitung dari tugas yang selesai.</p>'
+ if(!arr(k).length)h+='<p>Belum ada entri. Isi formulir di atas untuk memulai.</p>';if(k==='goal')h+='<p>Hubungkan tugas melalui detail tugas → Tujuan. Progres dihitung dari tugas yang selesai.</p>'
  for(let x of arr(k)){let ts=state.tasks.filter(t=>t.goal===x.id),n=ts.filter(t=>t.status==='done').length
  h+='<article><h3>'+esc(x.name)+'</h3>'
- if(k==='habit'){let count=0;while(x.days.includes(addDays(d,-count)))count++;h+='<p>'+count+' hari beruntun sampai hari ini · klik tanggal untuk mencatat</p>'+Array.from({length:7},(_,i)=>addDays(week(),i)).map(y=>b('tick',(x.days.includes(y)?'✓ ':'')+y.slice(5),x.id+'|'+y)).join('')}
+ if(k==='habit'){h+=Pro27.habits(x);let count=0;while(x.days.includes(addDays(d,-count)))count++;h+='<p>'+count+' hari beruntun sampai hari ini · klik tanggal untuk mencatat</p>'}
  if(k==='goal')h+='<textarea aria-label="Tahapan tujuan" placeholder="Target tahunan, bulanan dan mingguan" data-body="'+esc(x.id)+'">'+esc(x.body||'')+'</textarea>'+esc(x.due||'')+' · '+n+'/'+ts.length+' selesai <progress value="'+n+'" max="'+(ts.length||1)+'"></progress>'+list(ts)
  if(k==='note'||k==='template')h+='<textarea aria-label="Isi" data-body="'+esc(x.id)+'">'+esc(x.body||'')+'</textarea>'
  if(k==='template')h+=b('use','Buat tugas aktif',x.id)
@@ -1889,8 +1976,8 @@ if(['habit','goal','note','template'].includes(k)){
 }
 if(k==='weekly'){let ms=arr('sessions').filter(x=>x.day>=week()&&x.day<=d).reduce((s,x)=>s+x.ms,0);h='<h3>'+week()+' hingga '+d+'</h3><p>'+done.length+' selesai · '+Math.round(ms/60000)+' menit fokus · '+late.length+' terlambat</p><label>Evaluasi dan prioritas berikutnya<textarea id="journal25">'+esc(state.journal?.[d]||'')+'</textarea></label><details><summary>Riwayat evaluasi</summary>'+Object.entries(state.journal||{}).map(([y,v])=>'<p>'+esc(y+' · '+v)+'</p>').join('')+'</details><h3>Perlu ditinjau · aktif minimal 14 hari</h3>'+list(old)}
 if(k==='bin')h=arr('trash').filter(t=>!byId(t.id)).map(t=>'<article>'+esc(t.title)+b('restore','Pulihkan',t.id)+'</article>').join('')||'Sampah kosong.'
-if(k==='safe')h='<h3>Data perangkat ini</h3><p>Ekspor JSON secara berkala. Salinan harian lokal menyimpan keadaan sebelum perubahan pertama hari itu. Menghapus data situs juga menghapus salinan ini.</p>'+b('export','Ekspor JSON')+b('recover','Unduh salinan harian')+b('previous','Unduh data sebelum impor')+'<h3>Pengingat</h3><p>Atur jam di detail tugas. Pengingat bekerja selama halaman aktif. Blok kalender juga diingatkan saat mulai.</p>'+b('notify','Izinkan notifikasi')+'<h3>Aksen tampilan</h3>'+['#116859','#465ac4','#92527e'].map((x,i)=>b('accent',['Giok','Indigo','Plum'][i],x)).join('')
-return '<section class="premium hub25"><small>LUTUG   /   2.5</small><h2>'+names[k]+'</h2>'+h+'</section>'
+if(k==='safe')h=Pro27.options()+'<h3>Data perangkat ini</h3><p>Ekspor JSON secara berkala. Salinan harian lokal menyimpan keadaan sebelum perubahan pertama hari itu. Menghapus data situs juga menghapus salinan ini.</p>'+b('export','Ekspor JSON')+b('recover','Unduh salinan harian')+b('previous','Unduh data sebelum impor')+'<h3>Pengingat</h3><p>Atur jam di detail tugas. Pengingat bekerja selama halaman aktif. Blok kalender juga diingatkan saat mulai.</p>'+b('notify','Izinkan notifikasi')+'<h3>Aksen tampilan</h3>'+['#116859','#465ac4','#92527e'].map((x,i)=>b('accent',['Giok','Indigo','Plum'][i],x)).join('')
+return '<section class="premium hub25"><small>LUTUG   /   2.7</small><h2>'+names[k]+'</h2>'+h+'</section>'
 }
 function move(id,k,n){let t=byId(id);if(!t)return;if(k==='matrix')t.quad=n;else if(n===3)completeTask(id);else{if(t.status==='done')reopenTask(id);t.lane=n}save();renderAll()}
 function palette(){let p=$('#palette25');p.showModal();let f=p.querySelector('input');f.value='';f.focus();f.oninput=()=>{let s=f.value.toLowerCase();p.querySelector('div').innerHTML=Object.keys(menu).filter(k=>menu[k].toLowerCase().includes(s)).map(nav).join('')+state.tasks.filter(t=>t.title.toLowerCase().includes(s)).slice(0,20).map(t=>b('open',t.title,t.id)).join('')};f.oninput()}
@@ -1924,7 +2011,7 @@ document.addEventListener('dragend',()=>drag='')
 document.addEventListener('dragover',e=>{if(drag&&e.target.closest('[data-lane],[data-prem=date],[data-hour]'))e.preventDefault()})
 document.addEventListener('drop',e=>{let z=e.target.closest('[data-lane],[data-prem=date],[data-hour]');if(!z||!drag)return;e.preventDefault();let t=byId(drag);if(!t)return;if(z.dataset.lane!==undefined)return move(drag,ui.view,+z.dataset.lane)
 let f=$('#blockForm');f.elements.task.value=t.id;f.elements.day.value=z.dataset.v||f.elements.day.value;if(z.dataset.hour)f.elements.time.value=z.dataset.hour;f.elements.minutes.value=t.est||25;f.scrollIntoView({block:'center'});toast('Periksa jam lalu klik Tambah blok.')})
-function timeline(d){return '<details open><summary>Jadwal per jam · seret tugas ke jam atau tanggal, lalu simpan</summary><div class="grid25"><section style="max-height:340px;overflow:auto">'+list(active().filter(t=>t.project!=='deps'&&t.project!=='someday'&&!t.delegate?.personId))+'</section><section style="max-height:340px;overflow:auto">'+Array.from({length:24},(_,i)=>(i+6)%24).map(i=>'<article data-hour="'+pad(i)+':00">'+pad(i)+'.00 '+arr('blocks').filter(x=>x.day===d&&x.start<(i+1)*60&&x.end>i*60).map(x=>esc(byId(x.id)?.title||x.title)).join(', ')+'</article>').join('')+'</section></div></details>'}
+function timeline(d){return '<details open><summary>Jadwal per jam · seret tugas ke jam atau tanggal, lalu simpan</summary><div class="grid25"><section style="max-height:340px;overflow:auto">'+list(active().filter(t=>t.project!=='deps'&&t.project!=='someday'&&!t.delegate?.personId))+'</section><section style="max-height:340px;overflow:auto">'+Array.from({length:24},(_,i)=>(i+6)%24).map(i=>'<article data-hour="'+pad(i)+':00">'+pad(i)+'.00 '+arr('blocks').filter(x=>x.day===d&&x.start<(i+1)*60&&x.end>i*60).map(x=>'<span style="border-left:5px solid '+Pro27.color(x)+';padding:5px">'+esc(byId(x.id)?.title||x.title)+'</span>').join(', ')+'</article>').join('')+'</section></div></details>'}
 function remind(){for(let t of [...state.tasks.filter(t=>t.status!=='done'),...arr('blocks')]){let a=t.alarm||(t.day?t.day+'T'+pad(Math.floor(t.start/60))+':'+pad(t.start%60):'');if(!a||t.sent===a||Date.parse(a)>Date.now()||Date.parse(a)<Date.now()-86400000)continue;t.sent=a;save();toast('Pengingat · '+esc(t.title));if(window.Notification?.permission==='granted'){try{new Notification('LuTug',{body:t.title})}catch{navigator.serviceWorker?.ready.then(r=>r.showNotification('LuTug',{body:t.title}))}}}}
 setInterval(remind,15000)
 return {names,page,parse,fields,timeline}
@@ -1968,7 +2055,7 @@ h+='<h2>Tutup hari</h2>'+tasks.filter(t=>t.completedAt&&dstr(new Date(t.complete
 h+=tasks.filter(t=>t.status==='active'&&t.highlightDate&&t.highlightDate<=d).map(t=>'<article>'+esc(t.title)+'<br>'+btn('tom','Besok',t.id)+btn('free','Lepas dari papan',t.id)+'</article>').join('')
 h+='<p>Slot besok tersisa '+slotLeft(addDays(d,1))+'</p><label>Refleksi dan rencana besok<br><textarea id="reflection" rows="4">'+esc(state.reflections?.[d]||'')+'</textarea></label><p>Tersimpan otomatis di perangkat ini.</p>'+btn('close','Selesai')
 }else if(t){
-h+=Premium.controls()+'<h2>'+esc(t.title)+'</h2>'
+h+='<details><summary>Tema fokus</summary>'+Pro27.rooms()+'</details>'+Premium.controls()+'<h2>'+esc(t.title)+'</h2>'
 if(r&&r.id!==id)h+=btn('resume','Kembali ke timer aktif')
 else if(r)h+='<center>'+esc(r.mode)+(r.start?'':' · dijeda')+'<div id="dialF"></div>'+btn('pause',r.start?'Jeda':'Lanjutkan')+btn('stop','Akhiri sesi')+'</center>'
 else h+='<p>Pilih sesi untuk mulai</p>'+btn('start','Pomodoro 25/5',25)+btn('start','Deep Work 50/10',50)+btn('start','Flowtime',0)+btn('start','Mulai 5 menit',5)+'<form data-add="custom"><label>Fokus <input type="number" required min="1" max="480" value="40"></label> <label>Jeda <input type="number" required min="1" max="90" value="8"></label> <button>Mulai khusus</button></form>'+btn('break','Istirahat '+(state.rest||5)+' menit')
@@ -1978,9 +2065,9 @@ box.innerHTML=h;paint()
 }
 function finish(){let r=state.timer;if(!r)return
 let ms=Math.min(elapsed(r),r.limit||Infinity)
-if(!r.rest&&ms>0)(state.sessions??=[]).push({day:dstr(new Date(Date.now()-Math.max(0,elapsed(r)-ms))),title:byId(r.id)?.title||r.title,id:r.id,ms,mode:r.mode})
+if(!r.rest&&ms>0)(state.sessions??=[]).push({day:dstr(new Date(Date.now()-Math.max(0,elapsed(r)-ms))),startAt:r.origin||Date.now()-elapsed(r),title:byId(r.id)?.title||r.title,id:r.id,ms,mode:r.mode})
 state.timer=null;save();renderAll();paint()}
-function start(n,b,rest=false,custom=false){if(state.timer)return;state.rest=b;msg='';state.timer={id,title:byId(id).title,start:Date.now(),used:0,limit:n*60000,rest,mode:rest?'Istirahat':custom?'Khusus':({25:'Pomodoro',50:'Deep Work',5:'Mulai kecil',0:'Flowtime'})[n]};save();draw()}
+function start(n,b,rest=false,custom=false){if(state.timer)return;state.rest=b;msg='';state.timer={id,title:byId(id).title,origin:Date.now(),start:Date.now(),used:0,limit:n*60000,rest,mode:rest?'Istirahat':custom?'Khusus':({25:'Pomodoro',50:'Deep Work',5:'Mulai kecil',0:'Flowtime'})[n]};save();draw()}
 let notice=false
 function paint(){let r=state.timer;mini.hidden=!r&&!notice;if(!r){document.title=base;mini.textContent='Sesi selesai · Buka';return}
 let e=elapsed(r),s=clock(r.limit?Math.ceil(Math.max(0,r.limit-e)/1000)*1000:e)
@@ -1990,7 +2077,7 @@ setInterval(()=>{let r=state.timer;if(!r)return;if(!byId(r.id)||byId(r.id).statu
 if(r.limit&&elapsed(r)>=r.limit){notice=true;if(!box.open||review)id=r.id;msg=r.rest?'Istirahat selesai. Siap lanjut?':'Sesi selesai. Istirahat atau lanjutkan saat siap.';finish();
 if(state.auto&&(r.mode==='Pomodoro'||r.cycle)&&(!r.rest||r.round<4)){
  let rest=!r.rest,round=rest?(r.round||1):r.round+1
- state.timer={id:r.id,title:r.title,cycle:true,round,rest,start:Date.now(),used:0,limit:(rest?(round===4?15:5):25)*60000,mode:(rest?'Istirahat':'Pomodoro')+' · '+round+'/4'}
+ state.timer={id:r.id,title:r.title,cycle:true,round,rest,origin:Date.now(),start:Date.now(),used:0,limit:(rest?(round===4?15:5):25)*60000,mode:(rest?'Istirahat':'Pomodoro')+' · '+round+'/4'}
  notice=false;msg='Putaran otomatis aktif';save()
 }
 SFX.play('complete');if(box.open&&!review&&id===r.id){let fields=[...box.querySelectorAll('form input')].map(x=>[x.form.dataset.add,x.value]);draw();for(let [k,v] of fields){let el=box.querySelector('[data-add="'+k+'"] input');if(el)el.value=v}}}paint()},300)
