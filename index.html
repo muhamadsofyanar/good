@@ -624,7 +624,7 @@ body[data-room=night] #studio{background:#181c35}body[data-room=wine] #studio{ba
 
 <div class="d-scrim" id="dScrim" data-action="drawerClose"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-label="Detail task"></aside>
-<aside class="drawer" id="settings" role="dialog" aria-label="Pengaturan" style="width:390px"></aside>
+<aside class="drawer" id="settings" role="dialog" aria-label="Pengaturan" style="width:min(390px,100vw)"></aside>
 <div id="modalRoot"></div>
 <div id="toasts" aria-live="polite"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -1376,7 +1376,7 @@ function renderMain(){
   case"circle":html=vCircle();break;
   case"stats":html=vStats();break;
   default:html=Object.hasOwn(Hub.names,ui.view)?Hub.page(ui.view):vTasks();}
- $("#main").innerHTML=(ui.view==='board'?'<section style="background:#103e43;color:white;padding:16px;border-radius:16px;margin-bottom:16px"><strong>LuTug · Premium 3.0</strong> <button class="focusGo" data-f="pick">Mulai Pomodoro</button><button class="focusGo" data-action="nav" data-view="plan">Rencana cerdas</button><button class="focusGo" data-action="nav" data-view="calendar">Kalender</button><button class="focusGo" data-action="nav" data-view="stats">Statistik</button> <button class="focusGo" data-f="review">Tutup hari</button></section>':ui.view==='stats'&&typeof window.focusReady!=='undefined'?Pro27.insights()+Premium.chart()+Studio.stats():'')+html;
+ $("#main").innerHTML=(ui.view==='board'?'<section style="background:#103e43;color:white;padding:16px;border-radius:16px;margin-bottom:16px"><strong>LuTug · Premium 3.0.1</strong> <button class="focusGo" data-f="pick">Mulai Pomodoro</button><button class="focusGo" data-action="nav" data-view="plan">Rencana cerdas</button><button class="focusGo" data-action="nav" data-view="calendar">Kalender</button><button class="focusGo" data-action="nav" data-view="stats">Statistik</button> <button class="focusGo" data-f="review">Tutup hari</button></section>':ui.view==='stats'&&typeof window.focusReady!=='undefined'?Pro27.insights()+Premium.chart()+Studio.stats():'')+html;
  if(fid){const n=document.getElementById(fid);if(n){n.focus({preventScroll:true});try{if(ss!==null)n.setSelectionRange(ss,se);}catch(e){}}}}
 function renderAll(){Pro27.style();document.documentElement.style.setProperty('--accent25',state.accent||'#116859');renderHeader();renderSidebar();renderMain();if(ui.drawerTask)renderDrawer();if(ui.modal)renderModal();if(ui.settingsOpen)renderSettings();}
 
@@ -1533,6 +1533,7 @@ document.querySelector('#captureInput').addEventListener('input',e=>{
  Hub.parse(t);
  preview.textContent=[t.title,t.due,t.dueTime,t.recurring==='weekly'?'Setiap minggu':t.recurring==='daily'?'Setiap hari':'',t.est?t.est+' menit':'',t.tags].filter(Boolean).join(' · ');
 });
+function integrationEntry(){return '<section class="field"><h3>Integrasi</h3><button type="button" data-open-connections aria-haspopup="dialog">Kelola Mailketing, Starsender &amp; Telegram</button></section>'}
 function openSettings(){ui.settingsOpen=true;closeDrawer();renderSettings();$("#settings").classList.add("open");$("#dScrim").classList.add("show");}
 function closeSettings(){ui.settingsOpen=false;$("#settings").classList.remove("open");if(!ui.drawerTask)$("#dScrim").classList.remove("show");}
 function renderSettings(){
@@ -1540,7 +1541,7 @@ function renderSettings(){
  $("#settings").innerHTML=`
  <div class="d-head"><b>Pengaturan</b><button class="iconbtn" data-action="closeSettings" aria-label="Tutup">${I("x")}</button></div>
  <div class="d-body">
-  <div class="field"><button type="button" data-open-connections>Integrasi &amp; ringkasan tugas</button></div><div class="premium">${Pro27.options()}</div><div class="field"><label>Nama panggilan</label><input type="text" value="${esc(s.name)}" data-change="set" data-k="name"></div>
+  ${integrationEntry()}<div class="premium">${Pro27.options()}</div><div class="field"><label>Nama panggilan</label><input type="text" value="${esc(s.name)}" data-change="set" data-k="name"></div>
   <div class="frow">
    <div class="field"><label>Tema</label><select data-change="set" data-k="theme"><option value="light" ${s.theme==="light"?"selected":""}>Terang — meja kerja</option><option value="dark" ${s.theme==="dark"?"selected":""}>Gelap — maghrib</option></select></div>
    <div class="field"><label>Kepadatan</label><select data-change="set" data-k="density"><option value="nyaman" ${s.density==="nyaman"?"selected":""}>Nyaman</option><option value="padat" ${s.density==="padat"?"selected":""}>Padat</option></select></div></div>
@@ -2080,7 +2081,7 @@ return {score,pr,fields,next,postpone,progress,insights,habits,color,style,optio
 })()
 
 const Hub=(()=>{
-const names={home:'Ringkasan',kan:'Kanban',matrix:'Matriks Eisenhower',match:'Pilih sesuai situasi',smart:'Daftar pintar',habit:'Kebiasaan',goal:'Tujuan',note:'Catatan',template:'Template',weekly:'Evaluasi mingguan',bin:'Sampah',safe:'Tampilan, cadangan & pengingat'}
+const names={home:'Ringkasan',kan:'Kanban',matrix:'Matriks Eisenhower',match:'Pilih sesuai situasi',smart:'Daftar pintar',habit:'Kebiasaan',goal:'Tujuan',note:'Catatan',template:'Template',weekly:'Evaluasi mingguan',bin:'Sampah',safe:'Pengaturan'}
 const menu={...names,board:'Papan Tulis',calendar:'Kalender',plan:'Rencana cerdas',stats:'Momentum',inbox:'Inbox',tasks:'Semua tugas'}
 const b=(a,l,id='')=>`<button type="button" data-h="${a}" data-key="${esc(id)}">${esc(l)}</button>`
 const nav=k=>`<button data-action="nav" data-view="${k}">${menu[k]}</button>`
@@ -2132,7 +2133,7 @@ if(['habit','goal','note','template'].includes(k)){
 }
 if(k==='weekly'){let ms=arr('sessions').filter(x=>x.day>=week()&&x.day<=d).reduce((s,x)=>s+x.ms,0);h='<h3>'+week()+' hingga '+d+'</h3><p>'+done.length+' selesai · '+Math.round(ms/60000)+' menit fokus · '+late.length+' terlambat</p><label>Evaluasi dan prioritas berikutnya<textarea id="journal25">'+esc(state.journal?.[d]||'')+'</textarea></label><details><summary>Riwayat evaluasi</summary>'+Object.entries(state.journal||{}).map(([y,v])=>'<p>'+esc(y+' · '+v)+'</p>').join('')+'</details><h3>Perlu ditinjau · aktif minimal 14 hari</h3>'+list(old)}
 if(k==='bin')h=arr('trash').filter(t=>!byId(t.id)).map(t=>'<article>'+esc(t.title)+b('restore','Pulihkan',t.id)+'</article>').join('')||'Sampah kosong.'
-if(k==='safe')h=Pro27.options()+'<h3>Data akun ini</h3><p>Ekspor JSON secara berkala. Server menyimpan salinan sebelum perubahan pertama setiap hari (UTC).</p>'+b('export','Ekspor JSON')+b('recover','Unduh salinan harian')+b('previous','Unduh data sebelum impor')+'<h3>Pengingat</h3><p>Atur jam di detail tugas. Pengingat bekerja selama halaman aktif. Blok kalender juga diingatkan saat mulai.</p>'+b('notify','Izinkan notifikasi')+'<h3>Aksen tampilan</h3>'+['#116859','#465ac4','#92527e'].map((x,i)=>b('accent',['Giok','Indigo','Plum'][i],x)).join('')
+if(k==='safe')h=integrationEntry()+Pro27.options()+'<h3>Data akun ini</h3><p>Ekspor JSON secara berkala. Server menyimpan salinan sebelum perubahan pertama setiap hari (UTC).</p>'+b('export','Ekspor JSON')+b('recover','Unduh salinan harian')+b('previous','Unduh data sebelum impor')+'<h3>Pengingat</h3><p>Atur jam di detail tugas. Pengingat bekerja selama halaman aktif. Blok kalender juga diingatkan saat mulai.</p>'+b('notify','Izinkan notifikasi')+'<h3>Aksen tampilan</h3>'+['#116859','#465ac4','#92527e'].map((x,i)=>b('accent',['Giok','Indigo','Plum'][i],x)).join('')
 return '<section class="premium hub25"><small>LUTUG   /   2.7</small><h2>'+names[k]+'</h2>'+h+'</section>'
 }
 function move(id,k,n){let t=byId(id);if(!t)return;if(k==='matrix')t.quad=n;else if(n===3)completeTask(id);else{if(t.status==='done')reopenTask(id);t.lane=n}save();renderAll()}
