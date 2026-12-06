@@ -37,3 +37,9 @@ Konfigurasi disimpan per akun. Cadangkan seluruh volume data termasuk connection
 ## Agenda dan produktivitas (2.9)
 
 Di Pengaturan → Integrasi & ringkasan tugas, pilih tiga prioritas hari ini atau review tujuh hari terakhir. Salin ringkasan untuk digunakan sendiri. Untuk pengiriman otomatis, simpan kanal terlebih dahulu, centang Aktifkan, pilih jam dan WIB/WITA/WIT, lalu simpan jadwal. Server harus aktif pada menit yang dipilih. Agenda otomatis memakai tugas yang sudah tersimpan di server. Setiap kanal menampilkan lima percobaan pengiriman terbaru. Status diterima penyedia berarti permintaan disetujui layanan. Jadwal yang terlewat saat server mati tidak dikirim susulan.
+
+## LuTug 3.0
+
+Pengaturan → Integrasi & ringkasan tugas → pilih kanal tersimpan → Pengingat tugas aktif. Pilih waktu dan zona tenggat lalu simpan. Pengingat memakai tugas aktif dengan tanggal dan jam tenggat yang sudah tersimpan. Setiap tugas dapat mengikuti default kanal, memilih waktu lain, atau mematikan pengingat eksternal. Server harus berjalan. Pengingat yang terlewat kurang dari satu jam dapat menyusul; pengingat pendahuluan berakhir saat tenggat tiba. Percobaan dengan hasil tidak pasti tidak dikirim ulang otomatis.
+
+Quick Add di kolom Inbox menampilkan pratinjau saat mengetik. Contoh: “Review laporan setiap Jumat jam 9 selama 45 menit #kantor” atau “Kumpulkan laporan dua minggu lagi”. Enter memasukkan tugas ke Inbox; aktifkan tugas agar pengingat server berjalan.

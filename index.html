@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Premium 2.7 | LuTug — Lumat Tugas, Bukan Koleksi Tugas</title>
+<title>Premium 3.0 | LuTug — Lumat Tugas, Bukan Koleksi Tugas</title>
 <meta name="description" content="Papan kerja metode LuTug: Tangkep → Putuskan → Highlight. Efektif & Efisien.">
 <meta name="theme-color" content="#0F5C52">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F5C52'/%3E%3Cpath d='M18 34l10 10 20-24' stroke='%23F2B33D' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -589,7 +589,7 @@ body[data-room=night] #studio{background:#181c35}body[data-room=wine] #studio{ba
 #palette25 h2{margin:0 0 14px}#palette25 input{border:1px solid currentColor;border-radius:10px;margin:8px 0 12px}#palette25 div>button{border-radius:8px}
 #syncLabel::before{content:"";display:inline-block;width:.58em;height:.58em;border-radius:50%;background:#398561;margin-right:.4em}#syncLabel[data-phase=saving]::before{background:#c18a24}#syncLabel[data-phase=error]::before{background:#d55243}
 .skip-main{position:fixed;top:-100px;left:12px;z-index:99999;background:white;color:#174e43;padding:12px;border-radius:8px}.skip-main:focus{top:8px}button:focus-visible,a:focus-visible{outline:3px solid #549c91;outline-offset:2px}
-</style></head>
+</style><style>#capturePreview{position:absolute;bottom:100%;left:0;right:0;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.85rem}</style></head>
 <body><a href="#main" class="skip-main">Langsung ke konten</a>
 <div id="bgfx" aria-hidden="true"></div>
 
@@ -618,7 +618,7 @@ body[data-room=night] #studio{background:#181c35}body[data-room=wine] #studio{ba
   <span class="caught-chip">✓ Tertangkap ke Inbox</span>
   <span class="bolt" id="capBolt"></span>
   <input id="captureInput" type="text" placeholder="Tambah ke Inbox · besok jam 9 #kerja" autocomplete="off" maxlength="140" aria-label="Tangkep task baru">
-  <kbd>T</kbd>
+  <output id="capturePreview" aria-live="polite" hidden></output><kbd>T</kbd>
   <button class="capture-go" data-action="capture" aria-label="Tangkap ke Inbox" id="capGo"></button>
 </div>
 
@@ -638,7 +638,7 @@ body[data-room=night] #studio{background:#181c35}body[data-room=wine] #studio{ba
 <label data-sender>Email pengirim<input type="email" name="from"></label><label><span data-destination>Tujuan</span><input name="to"></label>
 <button data-conn="save">Simpan kanal</button> <button data-conn="remove" disabled>Putuskan</button>
 <hr><label>Ringkasan<select name="period"><option value="day">Agenda hari ini</option><option value="week">Agenda tujuh hari</option><option value="focus">Tiga prioritas hari ini</option><option value="review">Review tujuh hari terakhir</option></select></label>
-<button type="button" data-copy>Salin ringkasan</button><pre name="preview"></pre><button data-conn="send" disabled>Kirim ringkasan</button> <button data-close>Tutup</button><hr><h3>Agenda harian otomatis</h3><label><span><input type="checkbox" name="enabled"> Aktifkan untuk kanal ini</span></label><label>Jam pengiriman<input type="time" name="clock" value="07:00"></label><label>Zona waktu<select name="zone"><option value="Asia/Jakarta">WIB</option><option value="Asia/Makassar">WITA</option><option value="Asia/Jayapura">WIT</option></select></label><button data-conn="schedule">Simpan jadwal</button><h3>Riwayat pengiriman</h3><ul data-history></ul><p role="status"></p>
+<button type="button" data-copy>Salin ringkasan</button><pre name="preview"></pre><button data-conn="send" disabled>Kirim ringkasan</button> <button data-close>Tutup</button><hr><h3>Agenda harian otomatis</h3><label><span><input type="checkbox" name="enabled"> Aktifkan untuk kanal ini</span></label><label>Jam pengiriman<input type="time" name="clock" value="07:00"></label><label>Zona waktu<select name="zone"><option value="Asia/Jakarta">WIB</option><option value="Asia/Makassar">WITA</option><option value="Asia/Jayapura">WIT</option></select></label><button data-conn="schedule">Simpan jadwal</button><h3>Pengingat tugas aktif</h3><label>Waktu pengingat<select name="lead"><option value="off">Nonaktif</option><option value="0">Saat tenggat</option><option value="30">30 menit sebelumnya</option><option value="1440">Sehari sebelumnya</option><option value="both">Sehari dan 30 menit sebelumnya</option></select></label><label>Zona tenggat<select name="alertZone"><option value="Asia/Jakarta">WIB</option><option value="Asia/Makassar">WITA</option><option value="Asia/Jayapura">WIT</option></select></label><button data-conn="reminders">Simpan pengingat</button><h3>Riwayat pengiriman</h3><ul data-history></ul><p role="status"></p>
 </fieldset></dialog>
 <style>#connectionHub{background:var(--surface);color:var(--ink);width:min(94vw,520px);max-height:90vh;border:0;border-radius:18px;padding:20px}#connectionHub::backdrop{background:#132d34aa}#connectionHub fieldset{border:0;min-width:0}#connectionHub label:not([hidden]){display:grid;gap:4px;margin:10px 0}#connectionHub :is(select,input,button){font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;color:inherit;background:var(--surface2)}#connectionHub pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:22vh;overflow:auto;font:inherit}#connectionHub button:disabled{opacity:.5}</style>
 <script>
@@ -1376,7 +1376,7 @@ function renderMain(){
   case"circle":html=vCircle();break;
   case"stats":html=vStats();break;
   default:html=Object.hasOwn(Hub.names,ui.view)?Hub.page(ui.view):vTasks();}
- $("#main").innerHTML=(ui.view==='board'?'<section style="background:#103e43;color:white;padding:16px;border-radius:16px;margin-bottom:16px"><strong>LuTug · Premium 2.7</strong> <button class="focusGo" data-f="pick">Mulai Pomodoro</button><button class="focusGo" data-action="nav" data-view="plan">Rencana cerdas</button><button class="focusGo" data-action="nav" data-view="calendar">Kalender</button><button class="focusGo" data-action="nav" data-view="stats">Statistik</button> <button class="focusGo" data-f="review">Tutup hari</button></section>':ui.view==='stats'&&typeof window.focusReady!=='undefined'?Pro27.insights()+Premium.chart()+Studio.stats():'')+html;
+ $("#main").innerHTML=(ui.view==='board'?'<section style="background:#103e43;color:white;padding:16px;border-radius:16px;margin-bottom:16px"><strong>LuTug · Premium 3.0</strong> <button class="focusGo" data-f="pick">Mulai Pomodoro</button><button class="focusGo" data-action="nav" data-view="plan">Rencana cerdas</button><button class="focusGo" data-action="nav" data-view="calendar">Kalender</button><button class="focusGo" data-action="nav" data-view="stats">Statistik</button> <button class="focusGo" data-f="review">Tutup hari</button></section>':ui.view==='stats'&&typeof window.focusReady!=='undefined'?Pro27.insights()+Premium.chart()+Studio.stats():'')+html;
  if(fid){const n=document.getElementById(fid);if(n){n.focus({preventScroll:true});try{if(ss!==null)n.setSelectionRange(ss,se);}catch(e){}}}}
 function renderAll(){Pro27.style();document.documentElement.style.setProperty('--accent25',state.accent||'#116859');renderHeader();renderSidebar();renderMain();if(ui.drawerTask)renderDrawer();if(ui.modal)renderModal();if(ui.settingsOpen)renderSettings();}
 
@@ -1418,6 +1418,7 @@ function renderDrawer(){
   <div class="frow">
    <div class="field"><label>Butuh otak? ${I("spark")}</label>${seg("bobotO",t.bobotO||1)}</div>
    <div class="field"><label>Butuh waktu? ${I("clock")}</label>${seg("bobotW",t.bobotW||1)}</div></div>
+  <div class="field"><label>Pengingat lewat kanal aktif</label><select data-change="dw" data-k="reminderLead">${Object.entries({default:'Ikuti pengaturan kanal',off:'Nonaktif','0':'Saat tenggat','30':'30 menit sebelumnya','1440':'Sehari sebelumnya',both:'Sehari dan 30 menit sebelumnya'}).map(([key,label])=>'<option value="'+key+'" '+((t.reminderLead||'default')===key?'selected':'')+'>'+label+'</option>').join('')}</select></div>
   <div class="field">${t.recurring==="interval"?`<label>Interval hari (1–365)</label><input type="number" min="1" max="365" data-extra="interval" value="${Number(t.interval)||2}">`:""}<label>Berulang</label><select data-change="dw" data-k="recurring">
    <option value="none" ${t.recurring==="none"?"selected":""}>Tidak berulang</option>
    <option value="workdays" ${t.recurring==="workdays"?"selected":""}>Senin–Jumat</option><option value="interval" ${t.recurring==="interval"?"selected":""}>Setiap N hari</option><option value="daily" ${t.recurring==="daily"?"selected":""}>Harian</option>
@@ -1462,10 +1463,13 @@ async function hubAction(action){
    if(action==='save')Object.assign(data,{to:hubField('to').value.trim(),from:hubField('from').value.trim(),token:hubField('token').value.trim()});
    if(action==='schedule')Object.assign(data,{time:hubField('enabled').checked?hubField('clock').value:'',zone:hubField('zone').value});
    if(action==='schedule'&&hubField('enabled').checked&&!data.time)throw Error('Pilih jam pengiriman.');
+   if(action==='reminders')Object.assign(data,{lead:hubField('lead').value,zone:hubField('alertZone').value});
    if(action==='send')data.message=hubField('preview').textContent;
    const response=await api('/integration',data);
    if(!response.ok)throw Error(response.status===502?'Pengiriman belum terkonfirmasi. Periksa kanal sebelum mencoba lagi.':response.status===401?'Sesi berakhir. Masuk kembali.':'Periksa token dan format alamat tujuan.');
    const result=await response.json();
+   hubField('lead').value=result.reminder?.lead||'off';
+   hubField('alertZone').value=result.reminder?.zone||'Asia/Jakarta';
    hubField('enabled').checked=!!result.schedule;
    hubField('clock').value=result.schedule?.time||'07:00';
    hubField('zone').value=result.schedule?.zone||'Asia/Jakarta';
@@ -1477,11 +1481,12 @@ async function hubAction(action){
      hubField('from').value=result.from||'';
    }
    hubField('token').value='';
+   hub.querySelector('[data-conn=reminders]').disabled=!saved;
    hub.querySelector('[data-conn=schedule]').disabled=!saved;
    hubField('token').placeholder=saved?'Tersimpan · isi untuk mengganti':'Masukkan token';
    hub.querySelector('[data-conn=send]').disabled=!saved;
    hub.querySelector('[data-conn=remove]').disabled=!saved;
-   feedback.textContent=action==='schedule'?(result.schedule?'Jadwal aktif.':'Jadwal dinonaktifkan.'):action==='send'?'Penyedia menerima ringkasan.':saved?'Konfigurasi tersimpan.':'Kanal belum dikonfigurasi.';
+   feedback.textContent=action==='reminders'?'Preferensi pengingat tersimpan.':action==='schedule'?(result.schedule?'Jadwal aktif.':'Jadwal dinonaktifkan.'):action==='send'?'Penyedia menerima ringkasan.':saved?'Konfigurasi tersimpan.':'Kanal belum dikonfigurasi.';
  }catch(error){feedback.textContent=error.message;}
  finally{controls.disabled=false;}
 }
@@ -1522,6 +1527,12 @@ hub.oninput=e=>{
  }
 };
 
+document.querySelector('#captureInput').addEventListener('input',e=>{
+ const preview=document.querySelector('#capturePreview'),t={title:e.target.value.trim()};
+ preview.hidden=!t.title;if(preview.hidden)return;
+ Hub.parse(t);
+ preview.textContent=[t.title,t.due,t.dueTime,t.recurring==='weekly'?'Setiap minggu':t.recurring==='daily'?'Setiap hari':'',t.est?t.est+' menit':'',t.tags].filter(Boolean).join(' · ');
+});
 function openSettings(){ui.settingsOpen=true;closeDrawer();renderSettings();$("#settings").classList.add("open");$("#dScrim").classList.add("show");}
 function closeSettings(){ui.settingsOpen=false;$("#settings").classList.remove("open");if(!ui.drawerTask)$("#dScrim").classList.remove("show");}
 function renderSettings(){
@@ -1700,7 +1711,7 @@ const actions={
   const t={id:uid(),title:v,desc:"",status:"inbox",project:"none",due:"",dueTime:"",bobotO:1,bobotW:1,est:15,recurring:"none",
    highlightDate:null,hOrder:0,dep:null,delegate:null,createdAt:nowISO(),completedAt:null,order:nextOrder()};
   if(!document.querySelector("#studio[open]"))Hub.parse(t);state.tasks.push(t);if(ui.review&&ui.review.started&&!ui.review.ended)ui.review.queue.push(t.id);
-  save();inp.value="";SFX.play("capture");
+  save();inp.value="";document.querySelector("#capturePreview").hidden=true;SFX.play("capture");
   const bar=$("#captureBar");bar.classList.add("flash");setTimeout(()=>bar.classList.remove("flash"),900);
   renderAll();inp.focus();},
  startReview(){startReview();},
@@ -1879,6 +1890,7 @@ const changeHandlers={
    if(v==="deps"&&!t.dep)t.dep={person:"",when:addDays(todayStr(),1)+"T17:00",note:"",log:[]};
    if(v==="someday"||v==="fast")t.highlightDate=null;}
   else if(k==="due"){Pro27.postpone(t,t.due,v);t.due=v;t.anchor=null}
+  else if(k==="reminderLead")t.reminderLead=v;
   else if(k==="dueTime")t.dueTime=v;
   else if(k==="est")t.est=clamp(parseInt(v)||15,1,600);
   else if(k==="recurring")t.recurring=v;
@@ -2081,12 +2093,23 @@ function card(t,k=''){return '<article draggable="true" data-move="'+esc(t.id)+'
 const list=ts=>ts.map(t=>card(t)).join('')||'<p>Belum ada tugas di sini. Tambahkan lewat kolom Inbox atau periksa filter.</p>'
 function fields(t){return '<details class="extra25" open><summary>Label, tujuan & pengingat</summary><label>Tag dipisahkan spasi<input data-extra="tags" value="'+esc(t.tags||'')+'" placeholder="#kerja #rumah"></label><label>Energi (ringan, sedang, tinggi)<select data-extra="energy">'+['','ringan','sedang','tinggi'].map(x=>'<option '+(x===t.energy?'selected':'')+'>'+x+'</option>').join('')+'</select></label><label>Lokasi<input data-extra="place" value="'+esc(t.place||'')+'"></label><label>Suasana hati yang cocok<input data-extra="mood" value="'+esc(t.mood||'')+'"></label><label>Tujuan<select data-extra="goal"><option value="">Tanpa tujuan</option>'+arr('goal').map(g=>'<option value="'+esc(g.id)+'" '+(t.goal===g.id?'selected':'')+'>'+esc(g.name)+'</option>').join('')+'</select></label><label>Ingatkan saat aplikasi terbuka<input type="datetime-local" data-extra="alarm" value="'+esc(t.alarm||'')+'"></label></details>'}
 function parse(t){
- let s=t.title,d=D(),m=s.match(/\b(hari ini|besok|lusa|senin|selasa|rabu|kamis|jumat|sabtu|minggu)\b/i),h=s.match(/\b(?:jam|pukul)\s+([01]?\d|2[0-3])(?:[:.]([0-5]\d))?\b/i),n=s.match(/\b(\d{1,3})\s*menit\b/i),tags=s.match(/#[\w-]+/g)||[]
- if(m){let a=['hari ini','besok','lusa'].indexOf(m[0].toLowerCase()),j=['minggu','senin','selasa','rabu','kamis','jumat','sabtu'].indexOf(m[0].toLowerCase());t.due=addDays(d,a>=0?a:(j-new Date().getDay()+7)%7||7)}
- if(h){t.due ||= d;t.dueTime=h[1].padStart(2,'0')+':'+(h[2]||'00');t.alarm=t.due+'T'+t.dueTime}
- if(n)t.est=Math.max(1,+n[1]);t.tags=tags.join(' ')
- for(let x of [m?.[0],h?.[0],n?.[0],...tags])if(x)s=s.replace(x,'')
- t.title=s.trim()||t.title
+ let s=t.title,d=D();
+ const days=['minggu','senin','selasa','rabu','kamis','jumat','sabtu'];
+ const weekday=name=>addDays(d,(days.indexOf(name)-new Date(d+'T12:00').getDay()+7)%7||7);
+ const words={satu:1,dua:2,tiga:3,empat:4};
+ const count=x=>words[x.toLowerCase()]||Number(x);
+ const tags=s.match(/#[\w-]+/g)||[];
+ s=s.replace(/#[\w-]+/g,' ');
+ s=s.replace(/\bsetiap\s+(senin|selasa|rabu|kamis|jumat|sabtu|minggu|hari)\b/i,(_,v)=>{
+   v=v.toLowerCase();t.recurring=v==='hari'?'daily':'weekly';t.due=v==='hari'?d:weekday(v);return ' ';
+ });
+ s=s.replace(/\b(\d{1,2}|satu|dua|tiga|empat)\s+minggu\s+lagi\b/i,(_,v)=>{t.due=addDays(d,count(v)*7);return ' '});
+ if(!t.due)s=s.replace(/\b(hari ini|besok|lusa|senin|selasa|rabu|kamis|jumat|sabtu|minggu)\b/i,(_,v)=>{
+   v=v.toLowerCase();const i=['hari ini','besok','lusa'].indexOf(v);t.due=i>=0?addDays(d,i):weekday(v);return ' ';
+ });
+ s=s.replace(/\b(?:jam|pukul)\s+([01]?\d|2[0-3])(?:[:.]([0-5]\d))?\b/i,(_,h,m)=>{t.due ||= d;t.dueTime=h.padStart(2,'0')+':'+(m||'00');t.alarm=t.due+'T'+t.dueTime;return ' '});
+ s=s.replace(/\b(?:selama\s+)?(\d{1,3})\s*menit\b/i,(_,v)=>{t.est=Math.max(1,+v);return ' '});
+ t.tags=tags.join(' ');t.title=s.trim().replace(/\s+/g,' ')||t.title;
 }
 function page(k){
 let d=D(),a=active(),done=state.tasks.filter(t=>t.status==='done'&&t.completedAt&&dstr(new Date(t.completedAt))>=week()),late=a.filter(t=>t.due&&t.due<d),today=a.filter(t=>t.due===d||t.highlightDate===d),old=a.filter(t=>t.createdAt?.slice(0,10)<=addDays(d,-14)),h=''
