@@ -87,3 +87,7 @@ Ukuran keberhasilan mengikuti tujuan lintas minggu. Prioritas, komitmen, alokasi
 Isi OPENAI_API_KEY di environment server atau .env di sebelah docker-compose.yml. Pilihan OPENAI_MODEL menggunakan gpt-4o-mini secara default. Gunakan docker compose up -d --build dengan volume lama. Akun yang masuk dapat menggunakan layanan dengan biaya API pada kunci server.
 
 Buka Ceritakan target saya. Pilih tujuan atau buat tujuan baru, ceritakan kebutuhan dan waktu, lalu minta usulan. Anda dapat menyunting hasil, kinerja, proses, tugas, estimasi dan tanda selesai atau meminta revisi. Saat disimpan, tugas pilihan menjadi aktif, terhubung ke tujuan, dan menitnya ditambahkan ke jatah tujuan minggu ini. Periksa sisa kapasitas di Minggu Ini. Usulan sementara hilang jika halaman dimuat ulang.
+
+## 3.7.1 — Coding Portal
+
+Tambahkan CODING_PORTAL_API_KEY=xxxx di .env lalu ganti xxxx dengan token lengkap. Jalankan docker compose up -d --build. Jika token portal terisi, LuTug menggunakan Coding Portal dan mengambil model pertama dari daftar akun. Opsional: isi CODING_PORTAL_MODEL dengan ID model pilihan.

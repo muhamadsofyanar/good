@@ -5,6 +5,8 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     environment:
+      CODING_PORTAL_API_KEY: ${CODING_PORTAL_API_KEY:-}
+      CODING_PORTAL_MODEL: ${CODING_PORTAL_MODEL:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
       LOCAL_HTTP: ${LOCAL_HTTP:-0}

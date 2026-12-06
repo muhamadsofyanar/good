@@ -2130,7 +2130,7 @@ function aiPage(){
  const input=(label,key,value,max)=>`<label>${label}<input data-ai-field="${key}" maxlength="${max}" required value="${esc(value)}"></label>`;
  return `<form id="aiPlan"><fieldset ${aiBusy?'disabled':''}><label>Hubungkan ke tujuan<select id="aiGoal"><option value="">Buat tujuan baru saat disimpan</option>${arr('goal').map(g=>`<option value="${esc(g.id)}" ${g.id===aiGoal?'selected':''}>${esc(g.name)}</option>`).join('')}</select></label>
  <label>Ceritakan target, hambatan, dan waktu Anda<textarea id="aiStory" required maxlength="4000" placeholder="Jumat saya harus kirim proposal. Bahannya sudah ada, malam ini saya punya 30 menit.">${esc(aiStory)}</textarea></label>
- <small>Saat meminta usulan, cerita, tujuan pilihan, hingga 12 judul tugas terkait dan sisa waktu hari ini dikirim ke OpenAI.</small>
+ <small>Saat meminta usulan, cerita, tujuan pilihan, hingga 12 judul tugas terkait dan sisa waktu hari ini dikirim ke penyedia AI yang diatur di server.</small>
  ${p?`<h3>Periksa usulan</h3>${input('Target hasil','outcome',p.outcome,240)}${input('Target kinerja','performance',p.performance,240)}${input('Target proses','process',p.process,240)}
  ${p.tasks.map((t,i)=>`<fieldset data-ai-row="${i}"><legend>Langkah ${i+1}</legend><label><input type="checkbox" data-ai-field="selected" ${t.selected?'checked':''}> Simpan langkah ini</label>${input('Tugas','title',t.title,250)}${input('Tanda selesai','evidence',t.evidence,400)}<label>Menit<input type="number" min="1" max="1440" required data-ai-field="minutes" value="${esc(t.minutes)}"></label></fieldset>`).join('')}
  <label>${esc(p.question||'Apa yang ingin diubah?')}<textarea id="aiRevision" maxlength="1200" placeholder="Contoh: langkah pertama sudah selesai.">${esc(aiRevision)}</textarea></label>`:''}
@@ -2172,7 +2172,7 @@ document.addEventListener('submit',async e=>{
   const titles=state.tasks.filter(t=>t.status==='active'&&(!goal||t.goal===goal.id)).slice(0,12).map(t=>t.title.slice(0,150));
   const left=(state.budget||180)-highlightsOn(D()).reduce((sum,t)=>sum+(Number(t.est)||15),0);
   const r=await api('/ai-plan',{story:aiStory,revision:aiRevision,previous:aiDraft,goal:goal?.name?.slice(0,240),tasks:titles,remainingMinutes:Math.max(0,left)});
-  if(!r.ok)throw Error(({503:'AI belum diaktifkan. Atur OPENAI_API_KEY di server.',429:'Batas permintaan tercapai. Coba lagi nanti.',401:'Sesi berakhir. Masuk kembali.',504:'Layanan AI melewati batas waktu.'})[r.status]||'Usulan belum tersedia. Periksa konfigurasi AI atau coba kembali.');
+  if(!r.ok)throw Error(({503:'AI belum diaktifkan. Atur token penyedia AI di server.',429:'Batas permintaan tercapai. Coba lagi nanti.',401:'Sesi berakhir. Masuk kembali.',504:'Layanan AI melewati batas waktu.'})[r.status]||'Usulan belum tersedia. Periksa konfigurasi AI atau coba kembali.');
   aiDraft=await r.json();aiDraft.tasks.forEach(t=>t.selected=true);aiRevision='';aiMessage='Periksa target dan langkah sebelum menyimpan.';
  }catch(error){aiMessage=error.message}finally{aiBusy=false;redraw()}
 });
