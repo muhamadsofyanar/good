@@ -91,3 +91,6 @@ Buka Ceritakan target saya. Pilih tujuan atau buat tujuan baru, ceritakan kebutu
 ## 3.7.1 — Coding Portal
 
 Tambahkan CODING_PORTAL_API_KEY=xxxx di .env lalu ganti xxxx dengan token lengkap. Jalankan docker compose up -d --build. Jika token portal terisi, LuTug menggunakan Coding Portal dan mengambil model pertama dari daftar akun. Opsional: isi CODING_PORTAL_MODEL dengan ID model pilihan.
+
+## 3.8 — Pecah lagi
+Pada usulan AI atau detail tugas, pilih Pecah lagi, masukkan menit yang tersedia, lalu pilih usulan untuk ditambahkan. Langkah tersimpan sebagai checklist tugas induk dan menggunakan anggaran waktu induk. Untuk tugas aktif, buka Mulai Lumat · Checklist lalu pilih Kerjakan sekarang di samping langkah. Sesi penuh mencentang langkah otomatis. Sesi yang diakhiri lebih awal mencatat waktu dan langkah tetap terbuka. Pengguna juga dapat menandai langkah secara manual. Gunakan konfigurasi AI dan volume data 3.7.1 saat memperbarui.

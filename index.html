@@ -535,7 +535,7 @@ kbd{font-family:var(--body);font-size:.66rem;font-weight:800;padding:2px 6px;bor
   *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
 }
 #weekPlanner{display:grid;gap:1rem;max-width:48rem}#weekPlanner fieldset{display:grid;gap:.65rem;min-width:0;border:1px solid var(--line);border-radius:12px;padding:1rem}#weekPlanner legend{font-weight:700}#weekPlanner label{display:grid;gap:.3rem}#weekPlanner .weekChoice{display:flex;align-items:center;gap:.5rem}#weekPlanner .weekChoice input{width:auto}#weekPlanner output{font-weight:700}
-#aiPlan{max-width:48rem}#aiPlan fieldset{display:grid;gap:.8rem;min-width:0;padding:1rem;border:1px solid var(--line);border-radius:12px}#aiPlan label{display:grid;gap:.35rem}#aiPlan textarea{min-height:5rem}#aiPlan input[type=checkbox]{width:auto;justify-self:start}</style>
+#aiPlan{max-width:48rem}#aiPlan fieldset{display:grid;gap:.8rem;min-width:0;padding:1rem;border:1px solid var(--line);border-radius:12px}#aiPlan label{display:grid;gap:.35rem}#aiPlan textarea{min-height:5rem}#aiPlan input[type=checkbox]{width:auto;justify-self:start}#splitTask{max-width:min(32rem,90vw);padding:1.3rem;border-radius:16px}#splitTask label{display:block;margin:.8rem 0}</style>
 <style>
 .premium{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:clamp(14px,3vw,32px);margin-bottom:22px;box-shadow:0 10px 34px #163e4810;overflow-wrap:anywhere}
 .premium h2{font-size:clamp(24px,4vw,36px);letter-spacing:-.035em;margin:7px 0 18px}
@@ -1019,7 +1019,7 @@ function renderSidebar(){
   return `<button class="nav-item ${ui.project===p.id?"active":""}" data-action="proj" data-id="${p.id}">
    <span class="proj-dot" style="background:${p.color}"></span> ${esc(p.name)} <span class="proj-count">${n||""}</span></button>`;}).join("");
  $("#sidebar").innerHTML=`
-  ${nav("home","spark","Ringkasan · 3.7")}${nav("weekPlan","cal","Minggu Ini")}${nav("aiPlan","target","Ceritakan target saya")}<button class="nav-item" data-h="palette">Cari menu · Ctrl K</button><div class="nav-label">Ritual</div>
+  ${nav("home","spark","Ringkasan · 3.8")}${nav("weekPlan","cal","Minggu Ini")}${nav("aiPlan","target","Ceritakan target saya")}<button class="nav-item" data-h="palette">Cari menu · Ctrl K</button><div class="nav-label">Ritual</div>
   ${nav("board","pen","Papan Tulis")}${nav("plan","spark","Rencana cerdas")}${nav("calendar","cal","Kalender")}
 <button class="nav-item" data-f="pick">${I("clock")} Pomodoro & Fokus</button>
   ${nav("inbox","inbox","Inbox",`<span class="nav-badge ${ic?"":"zero"} ${bump?"bump":""}">${ic}</span>`)}
@@ -1377,7 +1377,7 @@ function renderMain(){
   case"circle":html=vCircle();break;
   case"stats":html=vStats();break;
   default:html=Object.hasOwn(Hub.names,ui.view)?Hub.page(ui.view):vTasks();}
- $("#main").innerHTML=(ui.view==='board'?'<section style="background:#103e43;color:white;padding:16px;border-radius:16px;margin-bottom:16px"><strong>LuTug · Premium 3.7</strong> <button class="focusGo" data-f="pick">Mulai Pomodoro</button><button class="focusGo" data-action="nav" data-view="plan">Rencana cerdas</button><button class="focusGo" data-action="nav" data-view="calendar">Kalender</button><button class="focusGo" data-action="nav" data-view="stats">Statistik</button> <button class="focusGo" data-f="review">Tutup hari</button></section>':ui.view==='stats'&&typeof window.focusReady!=='undefined'?Pro27.insights()+Premium.chart()+Studio.stats():'')+html;
+ $("#main").innerHTML=(ui.view==='board'?'<section style="background:#103e43;color:white;padding:16px;border-radius:16px;margin-bottom:16px"><strong>LuTug · Premium 3.8</strong> <button class="focusGo" data-f="pick">Mulai Pomodoro</button><button class="focusGo" data-action="nav" data-view="plan">Rencana cerdas</button><button class="focusGo" data-action="nav" data-view="calendar">Kalender</button><button class="focusGo" data-action="nav" data-view="stats">Statistik</button> <button class="focusGo" data-f="review">Tutup hari</button></section>':ui.view==='stats'&&typeof window.focusReady!=='undefined'?Pro27.insights()+Premium.chart()+Studio.stats():'')+html;
  if(fid){const n=document.getElementById(fid);if(n){n.focus({preventScroll:true});try{if(ss!==null)n.setSelectionRange(ss,se);}catch(e){}}}}
 function renderAll(){Pro27.style();document.documentElement.style.setProperty('--accent25',state.accent||'#116859');renderHeader();renderSidebar();renderMain();if(ui.drawerTask)renderDrawer();if(ui.modal)renderModal();if(ui.settingsOpen)renderSettings();}
 
@@ -1405,7 +1405,7 @@ function renderDrawer(){
  <div class="d-head"><b>${isInbox?"Putuskan task":isDone?"Task selesai":"Detail task"}</b>
   <span class="chip ${bobotClass(t)}">${bobotLabel(t)}</span>
   <button class="iconbtn" data-action="drawerClose" aria-label="Tutup">${I("x")}</button></div>
- <div class="d-body">${isDone?'':`<button class="focusGo" data-f="open" data-v="${esc(t.id)}">Mulai Lumat · Checklist</button>`}${Pro27.fields(t)}${Hub.fields(t)}${decide}${hlInfo}${hlBtn}
+ <div class="d-body">${isDone?'':`<button class="focusGo" data-f="open" data-v="${esc(t.id)}">Mulai Lumat · Checklist</button>`}${Pro27.fields(t)}${Hub.fields(t)}${isDone?'':Hub.splitButton("saved",t.id)}${decide}${hlInfo}${hlBtn}
   <div class="field"><label>Judul</label><input type="text" id="dwTitle" value="${esc(t.title)}" data-change="dw" data-k="title"></div>
   <div class="field"><label>Deskripsi</label><textarea data-change="dw" data-k="desc" placeholder="Detail task, konteks, langkah…">${esc(t.desc||"")}</textarea></div>
   <div class="frow">
@@ -2125,6 +2125,52 @@ function parse(t){
  t.tags=tags.join(' ');t.title=s.trim().replace(/\s+/g,' ')||t.title;
 }
 let aiDraft=null,aiBusy=false,aiStory='',aiRevision='',aiGoal='',aiMessage='';
+function splitButton(kind,key){
+ return `<button type="button" data-split-kind="${kind}" data-split-key="${esc(key)}">Pecah lagi</button>`;
+}
+const splitBox=document.createElement('dialog');
+splitBox.id='splitTask';
+document.body.append(splitBox);
+let splitTarget=null, splitRequest=0, splitSuggestions=[];
+splitBox.addEventListener('close',()=>{splitRequest++;splitTarget=null});
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-split-kind]');
+ if(!button)return;
+ const draft=button.dataset.splitKind==='draft';
+ const task=draft?aiDraft?.tasks[Number(button.dataset.splitKey)]:byId(button.dataset.splitKey);
+ if(!task)return;
+ splitTarget={task,draft};splitSuggestions=[];
+ splitBox.innerHTML=`<form><h2>Pecah lagi</h2><p>${esc(task.title)}</p><label>Waktu tersedia (menit)<input name="minutes" type="number" min="1" max="1440" required value="${Math.min(Number(task.est||task.minutes)||10,10)}"></label><button>Buat usulan</button></form><p role="status"></p><section></section><button type="button" data-close>Tutup</button>`;
+ splitBox.showModal();
+});
+splitBox.oninput=e=>{if(e.target.name!=='minutes')return;splitRequest++;splitSuggestions=[];splitBox.querySelector('section').replaceChildren();splitBox.querySelector('button').disabled=false;splitBox.querySelector('[role=status]').textContent=''};
+splitBox.onsubmit=async e=>{
+ e.preventDefault();
+ const seq=++splitRequest,{task}=splitTarget;
+ const budget=Number(e.target.elements.minutes.value);
+ const status=splitBox.querySelector('[role=status]'),submit=e.target.querySelector('button');
+ splitSuggestions=[];splitBox.querySelector('section').replaceChildren();submit.disabled=true;status.textContent='Membuat usulan…';
+ try{
+  const r=await api('/ai-plan',{kind:'split',story:task.title,budget,evidence:String(task.evidence||task.desc||'').slice(0,600),existing:(task.steps||[]).slice(-20).map(s=>({name:s.name,done:s.done}))});
+  if(!r.ok)throw Error();
+  const result=await r.json();if(seq!==splitRequest)return;
+  splitSuggestions=result.tasks;
+  status.textContent='Pilih langkah yang ingin ditambahkan.';
+  splitBox.querySelector('section').innerHTML=splitSuggestions.map((s,i)=>`<label><input type="checkbox" data-part="${i}" checked> ${esc(s.title)} · ${s.minutes} menit<br><small>${esc(s.evidence)}</small></label>`).join('')+'<button type="button" data-accept>Tambahkan pilihan</button>';
+ }catch{if(seq===splitRequest)status.textContent='Usulan belum tersedia. Coba lagi atau periksa konfigurasi AI.'}
+ finally{if(seq===splitRequest)submit.disabled=false}
+};
+splitBox.onclick=e=>{
+ if(e.target.closest('[data-close]'))return splitBox.close();
+ if(!e.target.closest('[data-accept]')||!splitTarget)return;
+ const {task,draft}=splitTarget;
+ if(draft?!aiDraft?.tasks.includes(task):byId(task.id)!==task){splitBox.close();return}
+ const selected=Array.from(splitBox.querySelectorAll('[data-part]:checked'),el=>splitSuggestions[Number(el.dataset.part)]);
+ if(!selected.length)return;
+ (task.steps??=[]).push(...selected.map(s=>({id:uid(),name:s.title,minutes:s.minutes,evidence:s.evidence,done:false})));
+ splitBox.close();if(!draft)save();renderAll();
+};
+
 function aiPage(){
  const p=aiDraft;
  const input=(label,key,value,max)=>`<label>${label}<input data-ai-field="${key}" maxlength="${max}" required value="${esc(value)}"></label>`;
@@ -2132,7 +2178,7 @@ function aiPage(){
  <label>Ceritakan target, hambatan, dan waktu Anda<textarea id="aiStory" required maxlength="4000" placeholder="Jumat saya harus kirim proposal. Bahannya sudah ada, malam ini saya punya 30 menit.">${esc(aiStory)}</textarea></label>
  <small>Saat meminta usulan, cerita, tujuan pilihan, hingga 12 judul tugas terkait dan sisa waktu hari ini dikirim ke penyedia AI yang diatur di server.</small>
  ${p?`<h3>Periksa usulan</h3>${input('Target hasil','outcome',p.outcome,240)}${input('Target kinerja','performance',p.performance,240)}${input('Target proses','process',p.process,240)}
- ${p.tasks.map((t,i)=>`<fieldset data-ai-row="${i}"><legend>Langkah ${i+1}</legend><label><input type="checkbox" data-ai-field="selected" ${t.selected?'checked':''}> Simpan langkah ini</label>${input('Tugas','title',t.title,250)}${input('Tanda selesai','evidence',t.evidence,400)}<label>Menit<input type="number" min="1" max="1440" required data-ai-field="minutes" value="${esc(t.minutes)}"></label></fieldset>`).join('')}
+ ${p.tasks.map((t,i)=>`<fieldset data-ai-row="${i}"><legend>Langkah ${i+1}</legend><label><input type="checkbox" data-ai-field="selected" ${t.selected?'checked':''}> Simpan langkah ini</label>${input('Tugas','title',t.title,250)}${input('Tanda selesai','evidence',t.evidence,400)}<label>Menit<input type="number" min="1" max="1440" required data-ai-field="minutes" value="${esc(t.minutes)}"></label>${splitButton("draft",i)}${(t.steps||[]).map(s=>'<p>'+esc(s.name)+' · '+s.minutes+' menit</p>').join('')}</fieldset>`).join('')}
  <label>${esc(p.question||'Apa yang ingin diubah?')}<textarea id="aiRevision" maxlength="1200" placeholder="Contoh: langkah pertama sudah selesai.">${esc(aiRevision)}</textarea></label>`:''}
  <button type="submit" value="generate" formnovalidate>${p?'Revisi usulan':'Buat usulan tugas'}</button>
  ${p?'<button type="submit" value="save">Simpan pilihan ke Minggu Ini</button>':''}</fieldset><p role="status">${esc(aiMessage)}</p></form>`;
@@ -2164,7 +2210,7 @@ document.addEventListener('submit',async e=>{
   if(!entry){entry={id:goal.id,minutes:0};plan.entries.push(entry)}
   entry.chosen=true;entry.commitment=entry.commitment||aiDraft.process;
   entry.minutes+=tasks.reduce((sum,t)=>sum+t.minutes,0);
-  for(const t of tasks)state.tasks.push({id:uid(),title:t.title.trim(),desc:t.evidence,goal:goal.id,status:'active',project:'none',est:t.minutes,due:'',dueTime:'',bobotO:1,bobotW:1,recurring:'none',highlightDate:null,hOrder:0,dep:null,delegate:null,createdAt:nowISO(),completedAt:null,order:nextOrder(),plannedWeek:week});
+  for(const t of tasks)state.tasks.push({id:uid(),title:t.title.trim(),desc:t.evidence,goal:goal.id,status:'active',project:'none',est:t.minutes,due:'',dueTime:'',bobotO:1,bobotW:1,recurring:'none',highlightDate:null,hOrder:0,dep:null,delegate:null,createdAt:nowISO(),completedAt:null,order:nextOrder(),plannedWeek:week,steps:t.steps||[]});
   aiStory=aiRevision=aiGoal=aiMessage='';aiDraft=null;save();ui.view='weekPlan';renderAll();return;
  }
  aiBusy=true;aiMessage='Sedang menyusun usulan…';redraw();
@@ -2301,7 +2347,7 @@ if(k==='weekly'){
 }
 if(k==='bin')h=arr('trash').filter(t=>!byId(t.id)).map(t=>'<article>'+esc(t.title)+b('restore','Pulihkan',t.id)+'</article>').join('')||'Sampah kosong.'
 if(k==='safe')h=integrationEntry()+Pro27.options()+'<h3>Data akun ini</h3><p>Ekspor JSON secara berkala. Server menyimpan salinan sebelum perubahan pertama setiap hari (UTC).</p>'+b('export','Ekspor JSON')+b('recover','Unduh salinan harian')+b('previous','Unduh data sebelum impor')+'<h3>Pengingat</h3><p>Atur jam di detail tugas. Pengingat bekerja selama halaman aktif. Blok kalender juga diingatkan saat mulai.</p>'+b('notify','Izinkan notifikasi')+'<h3>Aksen tampilan</h3>'+['#116859','#465ac4','#92527e'].map((x,i)=>b('accent',['Giok','Indigo','Plum'][i],x)).join('')
-return '<section class="premium hub25"><small>LUTUG   /   3.7</small><h2>'+names[k]+'</h2>'+h+'</section>'
+return '<section class="premium hub25"><small>LUTUG   /   3.8</small><h2>'+names[k]+'</h2>'+h+'</section>'
 }
 function move(id,k,n){let t=byId(id);if(!t)return;if(k==='matrix')t.quad=n;else if(n===3)completeTask(id);else{if(t.status==='done')reopenTask(id);t.lane=n}save();renderAll()}
 function palette(){let p=$('#palette25');p.showModal();let f=p.querySelector('input');f.value='';f.focus();f.oninput=()=>{let s=f.value.toLowerCase();p.querySelector('div').innerHTML=Object.keys(menu).filter(k=>menu[k].toLowerCase().includes(s)).map(nav).join('')+state.tasks.filter(t=>t.title.toLowerCase().includes(s)).slice(0,20).map(t=>b('open',t.title,t.id)).join('');if(!p.querySelector('div').children.length)p.querySelector('div').textContent='Menu atau tugas tidak ditemukan. Coba kata lain.'};f.oninput()}
@@ -2352,7 +2398,7 @@ let f=$('#blockForm');f.elements.task.value=t.id;f.elements.day.value=z.dataset.
 function timeline(d){return '<details open><summary>Jadwal per jam · seret tugas ke jam atau tanggal, lalu simpan</summary><div class="grid25"><section style="max-height:340px;overflow:auto">'+list(active().filter(t=>t.project!=='deps'&&t.project!=='someday'&&!t.delegate?.personId))+'</section><section style="max-height:340px;overflow:auto">'+Array.from({length:24},(_,i)=>(i+6)%24).map(i=>'<article data-hour="'+pad(i)+':00">'+pad(i)+'.00 '+arr('blocks').filter(x=>x.day===d&&x.start<(i+1)*60&&x.end>i*60).map(x=>'<span style="border-left:5px solid '+Pro27.color(x)+';padding:5px">'+esc(byId(x.id)?.title||x.title)+'</span>').join(', ')+'</article>').join('')+'</section></div></details>'}
 function remind(){for(let t of [...state.tasks.filter(t=>t.status!=='done'),...arr('blocks')]){let a=t.alarm||(t.day?t.day+'T'+pad(Math.floor(t.start/60))+':'+pad(t.start%60):'');if(!a||t.sent===a||Date.parse(a)>Date.now()||Date.parse(a)<Date.now()-86400000)continue;t.sent=a;save();toast('Pengingat · '+esc(t.title));if(window.Notification?.permission==='granted'){try{new Notification('LuTug',{body:t.title})}catch{navigator.serviceWorker?.ready.then(r=>r.showNotification('LuTug',{body:t.title}))}}}}
 setInterval(remind,15000)
-return {names,page,parse,fields,timeline}
+return {names,page,parse,fields,timeline,splitButton}
 })()
 
 /* ---------- init ---------- */
@@ -2399,7 +2445,7 @@ function showQueue(){
  (choices.length?'<form data-add="queue"><label>Tambah tugas <select required>'+choices.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.title)+'</option>').join('')+'</select></label><button>Tambahkan</button></form>':'');
  if(!box.open)box.showModal();
 }
-function checks(t){let c=t.steps||[];return '<h4>Langkah kecil · '+c.filter(x=>x.done).length+'/'+c.length+'</h4>'+c.map((x,i)=>`<div><label><input type="checkbox" data-step="${i}" ${x.done?'checked':''}> ${esc(x.name)}</label> ${btn('remove','Hapus',i)}</div>`).join('')+'<form data-add="step"><input required maxlength="250" placeholder="Langkah berikutnya"><button>Tambah</button></form>'}
+function checks(t){let c=t.steps||[];const next=c.find(s=>!s.done);return (next?'<p>Berikutnya: '+esc(next.name)+'</p>':'')+'<h4>Langkah kecil · '+c.filter(x=>x.done).length+'/'+c.length+'</h4>'+c.map((x,i)=>`<div><label><input type="checkbox" data-step="${i}" ${x.done?'checked':''}> ${esc(x.name)}</label> ${x.minutes?esc(x.minutes)+' menit · '+esc(x.evidence||''):''} ${x.id&&x.minutes&&!x.done&&!state.timer?btn('stepStart','Kerjakan sekarang',x.id):''} ${btn('remove','Hapus',i)}</div>`).join('')+'<form data-add="step"><input required maxlength="250" placeholder="Langkah berikutnya"><button>Tambah</button></form>'}
 function draw(){
 let t=byId(id),r=state.timer
 let h=btn('close','Kecilkan')+btn('screen','Layar penuh')+'<p>'+summary()+'</p>'
@@ -2419,9 +2465,11 @@ box.innerHTML=h;paint()
 }
 function finish(){let r=state.timer;if(!r)return
 let ms=Math.min(elapsed(r),r.limit||Infinity)
-if(!r.rest&&ms>0)(state.sessions??=[]).push({day:dstr(new Date(Date.now()-Math.max(0,elapsed(r)-ms))),startAt:r.origin||Date.now()-elapsed(r),title:byId(r.id)?.title||r.title,id:r.id,ms,mode:r.mode})
+const step=r.stepId&&byId(r.id)?.steps?.find(s=>s.id===r.stepId);
+if(step){step.focusMs=(step.focusMs||0)+ms;if(r.limit&&ms>=r.limit)step.done=true}
+if(!r.rest&&ms>0)(state.sessions??=[]).push({day:dstr(new Date(Date.now()-Math.max(0,elapsed(r)-ms))),startAt:r.origin||Date.now()-elapsed(r),title:byId(r.id)?.title||r.title,id:r.id,stepId:r.stepId,ms,mode:r.mode})
 state.timer=null;save();renderAll();paint()}
-function start(n,b,rest=false,custom=false){if(state.timer)return;state.rest=b;msg='';state.timer={id,title:byId(id).title,origin:Date.now(),start:Date.now(),used:0,limit:n*60000,rest,mode:rest?'Istirahat':custom?'Khusus':({25:'Pomodoro',50:'Deep Work',5:'Mulai kecil',0:'Flowtime'})[n]};save();draw()}
+function start(n,b,rest=false,custom=false,step=null){if(state.timer)return;state.rest=b;msg='';state.timer={id,stepId:step?.id,title:byId(id).title,origin:Date.now(),start:Date.now(),used:0,limit:n*60000,rest,mode:step?'Subtugas · '+step.name:rest?'Istirahat':custom?'Khusus':({25:'Pomodoro',50:'Deep Work',5:'Mulai kecil',0:'Flowtime'})[n]};save();draw()}
 let notice=false
 function paint(){let r=state.timer;mini.hidden=!r&&!notice;if(!r){document.title=base;mini.textContent='Sesi selesai · Buka';return}
 let e=elapsed(r),s=clock(r.limit?Math.ceil(Math.max(0,r.limit-e)/1000)*1000:e)
@@ -2453,6 +2501,10 @@ if(a==='pick'){
 if(['open','resume','review'].includes(a)){review=a==='review';if(!review){id=a==='resume'?(r?.id||id):v;notice=false}draw();if(!box.open)box.showModal();return}
 if(a==='close')return box.close()
 if(a==='screen')return (document.fullscreenElement?document.exitFullscreen():box.requestFullscreen()).catch(()=>alert('Layar penuh tidak tersedia'))
+if(a==='stepStart'){
+ const step=byId(id)?.steps?.find(s=>s.id===v);if(step&&!step.done&&!r)return start(step.minutes,5,false,false,step);
+ return;
+}
 if(a==='start')return start(+v,+v===50?10:5)
 if(a==='break')return start(state.rest||5,state.rest||5,true)
 if(a==='pause'&&r){r.used=elapsed(r);r.start=r.start?0:Date.now()}
