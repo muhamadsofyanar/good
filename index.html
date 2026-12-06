@@ -1018,7 +1018,7 @@ function renderSidebar(){
   return `<button class="nav-item ${ui.project===p.id?"active":""}" data-action="proj" data-id="${p.id}">
    <span class="proj-dot" style="background:${p.color}"></span> ${esc(p.name)} <span class="proj-count">${n||""}</span></button>`;}).join("");
  $("#sidebar").innerHTML=`
-  ${nav("home","spark","Ringkasan · 3.2")}<button class="nav-item" data-h="palette">Cari menu · Ctrl K</button><div class="nav-label">Ritual</div>
+  ${nav("home","spark","Ringkasan · 3.5")}<button class="nav-item" data-h="palette">Cari menu · Ctrl K</button><div class="nav-label">Ritual</div>
   ${nav("board","pen","Papan Tulis")}${nav("plan","spark","Rencana cerdas")}${nav("calendar","cal","Kalender")}
 <button class="nav-item" data-f="pick">${I("clock")} Pomodoro & Fokus</button>
   ${nav("inbox","inbox","Inbox",`<span class="nav-badge ${ic?"":"zero"} ${bump?"bump":""}">${ic}</span>`)}
@@ -1376,7 +1376,7 @@ function renderMain(){
   case"circle":html=vCircle();break;
   case"stats":html=vStats();break;
   default:html=Object.hasOwn(Hub.names,ui.view)?Hub.page(ui.view):vTasks();}
- $("#main").innerHTML=(ui.view==='board'?'<section style="background:#103e43;color:white;padding:16px;border-radius:16px;margin-bottom:16px"><strong>LuTug · Premium 3.2</strong> <button class="focusGo" data-f="pick">Mulai Pomodoro</button><button class="focusGo" data-action="nav" data-view="plan">Rencana cerdas</button><button class="focusGo" data-action="nav" data-view="calendar">Kalender</button><button class="focusGo" data-action="nav" data-view="stats">Statistik</button> <button class="focusGo" data-f="review">Tutup hari</button></section>':ui.view==='stats'&&typeof window.focusReady!=='undefined'?Pro27.insights()+Premium.chart()+Studio.stats():'')+html;
+ $("#main").innerHTML=(ui.view==='board'?'<section style="background:#103e43;color:white;padding:16px;border-radius:16px;margin-bottom:16px"><strong>LuTug · Premium 3.5</strong> <button class="focusGo" data-f="pick">Mulai Pomodoro</button><button class="focusGo" data-action="nav" data-view="plan">Rencana cerdas</button><button class="focusGo" data-action="nav" data-view="calendar">Kalender</button><button class="focusGo" data-action="nav" data-view="stats">Statistik</button> <button class="focusGo" data-f="review">Tutup hari</button></section>':ui.view==='stats'&&typeof window.focusReady!=='undefined'?Pro27.insights()+Premium.chart()+Studio.stats():'')+html;
  if(fid){const n=document.getElementById(fid);if(n){n.focus({preventScroll:true});try{if(ss!==null)n.setSelectionRange(ss,se);}catch(e){}}}}
 function renderAll(){Pro27.style();document.documentElement.style.setProperty('--accent25',state.accent||'#116859');renderHeader();renderSidebar();renderMain();if(ui.drawerTask)renderDrawer();if(ui.modal)renderModal();if(ui.settingsOpen)renderSettings();}
 
@@ -2123,9 +2123,46 @@ function parse(t){
  s=s.replace(/\b(?:selama\s+)?(\d{1,3})\s*menit\b/i,(_,v)=>{t.est=Math.max(1,+v);return ' '});
  t.tags=tags.join(' ');t.title=s.trim().replace(/\s+/g,' ')||t.title;
 }
+function targetPlan(){
+ const goals=arr('goal'), goal=goals.find(g=>g.id===state.focusGoal);
+ const selector='<label>Target utama <select id="focusGoal35"><option value="">Pilih target</option>'+goals.map(g=>'<option value="'+esc(g.id)+'" '+(g===goal?'selected':'')+'>'+esc(g.name)+'</option>').join('')+'</select></label>';
+ let body=goals.length?selector:'<p>Tambahkan satu hasil yang ingin dicapai, misalnya “Kirim proposal sebelum Jumat”.</p>';
+ if(goal){
+  const tasks=state.tasks.filter(t=>t.goal===goal.id);
+  const done=tasks.filter(t=>t.status==='done').length;
+  const remaining=(state.budget||180)-highlightsOn(D()).reduce((sum,t)=>sum+(Number(t.est)||15),0);
+  const booked=highlightsOn(D()).filter(t=>t.goal===goal.id);
+  const ready=tasks.filter(t=>t.status==='active'&&!t.highlightDate&&!['deps','someday'].includes(t.project)&&!t.delegate?.personId&&lane(t)!==2);
+  const next=ready.filter(t=>(Number(t.est)||15)<=remaining).sort((a,b)=>Pro27.score(b)-Pro27.score(a))[0];
+  body+='<p>'+done+' dari '+tasks.length+' langkah selesai'+(goal.due?' · Target '+esc(goal.due):'')+'</p>';
+  if(booked.length)body+='<h4>Di papan hari ini</h4>'+list(booked);
+  body+='<p>Sisa kapasitas hari ini '+Math.max(0,remaining)+' menit · '+Math.max(0,slotLeft(D()))+' slot.</p>';
+  if(slotLeft(D())>0&&next)body+='<h4>Langkah yang disarankan</h4>'+b('open',next.title,next.id)+' · '+(Number(next.est)||15)+' menit '+b('targetToday','Jadikan highlight hari ini',next.id);
+  else body+='<p>'+(slotLeft(D())<=0?'Slot highlight hari ini sudah penuh.':ready.length?'Langkah berikutnya melebihi waktu yang tersedia. Pecah menjadi langkah lebih kecil atau tinjau rencana hari ini.':'Tambahkan langkah berikutnya atau tinjau tugas yang sudah terjadwal.')+'</p>';
+  body+=stepForm(goal);
+ }
+ return '<section class="panel"><h3>Fokus target</h3>'+body+nav('goal')+' '+nav('plan')+'</section>';
+}
+function stepForm(goal){
+ return '<form data-target-step="'+esc(goal.id)+'"><label>Langkah berikutnya<input required maxlength="250" name="title" placeholder="Contoh: tulis paragraf pembuka"></label><label>Menit<input required type="number" min="1" max="1440" name="minutes" value="15"></label><button>Tambah langkah</button></form>';
+}
+document.addEventListener('change',event=>{
+ if(event.target.id!=='focusGoal35')return;
+ state.focusGoal=event.target.value;save();renderMain();
+});
+document.addEventListener('submit',event=>{
+ const form=event.target;
+ if(!form.hasAttribute('data-target-step'))return;
+ event.preventDefault();
+ const goal=arr('goal').find(g=>g.id===form.dataset.targetStep);
+ const values=new FormData(form), title=values.get('title').trim(), minutes=Number(values.get('minutes'));
+ if(!goal||!title||!Number.isInteger(minutes)||minutes<1||minutes>1440)return;
+ state.tasks.push({id:uid(),title,goal:goal.id,status:'active',project:'none',est:minutes,desc:'',due:'',dueTime:'',bobotO:1,bobotW:1,recurring:'none',highlightDate:null,hOrder:0,dep:null,delegate:null,createdAt:nowISO(),completedAt:null,order:nextOrder()});
+ save();renderAll();
+});
 function page(k){
 let d=D(),a=active(),done=state.tasks.filter(t=>t.status==='done'&&t.completedAt&&dstr(new Date(t.completedAt))>=week()),late=a.filter(t=>t.due&&t.due<d),today=a.filter(t=>t.due===d||t.highlightDate===d),old=a.filter(t=>t.createdAt?.slice(0,10)<=addDays(d,-14)),h=''
-if(k==='home')h='<div class="hero25"><small>'+fmtLong(d)+'</small><h2>Apa yang ingin kamu tuntaskan?</h2>'+b('quick','＋ Tambah tugas')+Pro27.button('step0','Panduan')+'<button data-f="pick">Mulai fokus</button><button data-f="queue">Antrean fokus</button>'+b('palette','Cari · Ctrl K')+'</div><div class="grid25">'+[[today.length,'Hari ini'],[late.length,'Terlambat'],[done.length,'Selesai · 7 hari']].map(([v,l])=>'<section><strong style="font-size:2rem">'+v+'</strong><br>'+l+'</section>').join('')+'</div>'+Pro27.progress()+'<div class="short27">'+['board','plan','calendar','kan','habit','stats'].map(nav).join('')+'</div><h3>Hari ini</h3>'+list(today)+'<details><summary>Semua menu LuTug</summary>'+Object.keys(menu).slice(1).map(nav).join('')+'<p>Coba ketik “Kirim laporan besok jam 09.00 30 menit #kerja” di kolom bawah. Tugas masuk ke Inbox untuk ditinjau.</p></details>'
+if(k==='home')h='<div class="hero25"><small>'+fmtLong(d)+'</small><h2>Apa yang ingin kamu tuntaskan?</h2>'+b('quick','＋ Tambah tugas')+Pro27.button('step0','Panduan')+'<button data-f="pick">Mulai fokus</button><button data-f="queue">Antrean fokus</button>'+b('palette','Cari · Ctrl K')+'</div>'+targetPlan()+'<div class="grid25">'+[[today.length,'Hari ini'],[late.length,'Terlambat'],[done.length,'Selesai · 7 hari']].map(([v,l])=>'<section><strong style="font-size:2rem">'+v+'</strong><br>'+l+'</section>').join('')+'</div>'+Pro27.progress()+'<div class="short27">'+['board','plan','calendar','kan','habit','stats'].map(nav).join('')+'</div><h3>Hari ini</h3>'+list(today)+'<details><summary>Semua menu LuTug</summary>'+Object.keys(menu).slice(1).map(nav).join('')+'<p>Coba ketik “Kirim laporan besok jam 09.00 30 menit #kerja” di kolom bawah. Tugas masuk ke Inbox untuk ditinjau.</p></details>'
 if(k==='kan'||k==='matrix'){let is=k==='kan';h='<p>Seret kartu atau pilih kolom dari menu pada kartu. '+(is?'Memindahkan ke Selesai akan menuntaskan tugas.':'Posisi awal mengikuti bobot dan tenggat. Pilihan manual mengunci kuadran.')+'</p><div class="grid25 '+k+'">'+(is?lanes:quad).map((l,i)=>'<section data-lane="'+i+'"><b>'+l+'</b>'+(is?state.tasks.filter(t=>t.status!=='inbox'):a).filter(t=>(is?lane(t):q(t))===i).map(t=>card(t,k)).join('')+'</section>').join('')+'</div>'}
 if(k==='match'){
 let levels=['','ringan','sedang','tinggi']
@@ -2137,7 +2174,7 @@ if(['habit','goal','note','template'].includes(k)){
  for(let x of arr(k)){let ts=state.tasks.filter(t=>t.goal===x.id),n=ts.filter(t=>t.status==='done').length
  h+='<article><h3>'+esc(x.name)+'</h3>'
  if(k==='habit'){h+=Pro27.habits(x);let count=0;while(x.days.includes(addDays(d,-count)))count++;h+='<p>'+count+' hari beruntun sampai hari ini · klik tanggal untuk mencatat</p>'}
- if(k==='goal')h+='<textarea aria-label="Tahapan tujuan" placeholder="Target tahunan, bulanan dan mingguan" data-body="'+esc(x.id)+'">'+esc(x.body||'')+'</textarea>'+esc(x.due||'')+' · '+n+'/'+ts.length+' selesai <progress value="'+n+'" max="'+(ts.length||1)+'"></progress>'+list(ts)
+ if(k==='goal')h+='<textarea aria-label="Tahapan tujuan" placeholder="Target tahunan, bulanan dan mingguan" data-body="'+esc(x.id)+'">'+esc(x.body||'')+'</textarea>'+esc(x.due||'')+' · '+n+'/'+ts.length+' selesai <progress value="'+n+'" max="'+(ts.length||1)+'"></progress>'+list(ts)+stepForm(x)
  if(k==='note'||k==='template')h+='<textarea aria-label="Isi" data-body="'+esc(x.id)+'">'+esc(x.body||'')+'</textarea>'
  if(k==='template')h+=b('use','Buat tugas aktif',x.id)
  h+=b('rename','Ubah judul',x.id)+b('remove','Hapus',x.id)+'</article>'}
@@ -2149,7 +2186,7 @@ if(k==='weekly'){
 }
 if(k==='bin')h=arr('trash').filter(t=>!byId(t.id)).map(t=>'<article>'+esc(t.title)+b('restore','Pulihkan',t.id)+'</article>').join('')||'Sampah kosong.'
 if(k==='safe')h=integrationEntry()+Pro27.options()+'<h3>Data akun ini</h3><p>Ekspor JSON secara berkala. Server menyimpan salinan sebelum perubahan pertama setiap hari (UTC).</p>'+b('export','Ekspor JSON')+b('recover','Unduh salinan harian')+b('previous','Unduh data sebelum impor')+'<h3>Pengingat</h3><p>Atur jam di detail tugas. Pengingat bekerja selama halaman aktif. Blok kalender juga diingatkan saat mulai.</p>'+b('notify','Izinkan notifikasi')+'<h3>Aksen tampilan</h3>'+['#116859','#465ac4','#92527e'].map((x,i)=>b('accent',['Giok','Indigo','Plum'][i],x)).join('')
-return '<section class="premium hub25"><small>LUTUG   /   3.2</small><h2>'+names[k]+'</h2>'+h+'</section>'
+return '<section class="premium hub25"><small>LUTUG   /   3.5</small><h2>'+names[k]+'</h2>'+h+'</section>'
 }
 function move(id,k,n){let t=byId(id);if(!t)return;if(k==='matrix')t.quad=n;else if(n===3)completeTask(id);else{if(t.status==='done')reopenTask(id);t.lane=n}save();renderAll()}
 function palette(){let p=$('#palette25');p.showModal();let f=p.querySelector('input');f.value='';f.focus();f.oninput=()=>{let s=f.value.toLowerCase();p.querySelector('div').innerHTML=Object.keys(menu).filter(k=>menu[k].toLowerCase().includes(s)).map(nav).join('')+state.tasks.filter(t=>t.title.toLowerCase().includes(s)).slice(0,20).map(t=>b('open',t.title,t.id)).join('');if(!p.querySelector('div').children.length)p.querySelector('div').textContent='Menu atau tugas tidak ditemukan. Coba kata lain.'};f.oninput()}
@@ -2159,6 +2196,11 @@ let el=e.target.closest('button');if(!el)return
 if(el.closest('#palette25'))$('#palette25').close()
 let {h,key:id}=el.dataset,k=ui.view;if(!h)return
 let x=arr(k).find(z=>z.id===id)
+if(h==='targetToday'){
+ const t=byId(id),used=highlightsOn(D()).reduce((sum,item)=>sum+(Number(item.est)||15),0);
+ if(t?.status==='active'&&t.goal===state.focusGoal&&!t.highlightDate&&used+(Number(t.est)||15)<=(state.budget||180))setHighlights([id],D());
+ return;
+}
 if(h==='open')return openDrawer(id)
 if(h==='palette')return palette()
 if(h==='quick'){$('#captureInput').focus();return}

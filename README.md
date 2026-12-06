@@ -1,4 +1,4 @@
-# LuTug 3.2 Multiuser
+# LuTug 3.5 Multiuser
 
 Setiap akun memiliki tugas, proyek, pengaturan, serta cadangan sendiri. Server Node.js 24 menyimpan data di SQLite. Aplikasi menggunakan satu server dan satu volume persisten.
 
@@ -67,3 +67,11 @@ Pengujian lokal (Node 24): node verify.mjs dan node verify-reminders.mjs. Penguj
 ## 3.2.2 — Halaman akun
 
 Perubahan hanya pada login.html dan catatan ini. Gunakan konfigurasi email serta volume data lama. Untuk menggabungkan ke rilis berikutnya, salin login.html sebelum build. Tidak perlu migrasi basis data.
+
+## LuTug 3.5 — Fokus target
+
+Buka Ringkasan → Fokus target → Tujuan. Buat target dengan tanggal opsional, lalu tambahkan langkah dan estimasi menitnya. Tugas lama dapat dikaitkan melalui detail tugas → Tujuan. Kembali ke Ringkasan dan pilih target utama. Anda dapat mengganti fokus kapan saja.
+
+Saran memilih satu langkah aktif berdasarkan prioritas, bobot, dan tenggat tugas yang muat dalam sisa anggaran menit. Tugas yang menunggu, didelegasikan, ditunda, atau sudah menjadi highlight dilewati. Tekan “Jadikan highlight hari ini” untuk memasukkannya ke papan. Atur waktu tersedia di Rencana cerdas. Progres menghitung tugas terkait yang selesai.
+
+Untuk memperbarui instalasi Docker, gunakan sumber baru dengan konfigurasi dan volume lama, lalu jalankan docker compose up -d --build.
